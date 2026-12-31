@@ -1,5 +1,4 @@
 <div class="rail shadow">
-    <div class="bar" [class]="statClass" [style.width]="fillPercentage + '%'"></div>
-    <p>{{ value }}</p>
+    <div class="bar" [class]="statClass()" [style.width]="fillPercentage() + '%'"></div>
+    <p>{{ value() }}</p>
 </div>
-

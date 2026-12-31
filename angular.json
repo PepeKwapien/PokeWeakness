@@ -15,17 +15,17 @@
             "prefix": "app",
             "architect": {
                 "build": {
-                    "builder": "@angular-devkit/build-angular:browser",
+                    "builder": "@angular/build:application",
                     "options": {
-                        "outputPath": "dist/poke-weakness",
-                        "index": "src/index.html",
-                        "main": "src/main.ts",
-                        "polyfills": ["zone.js"],
+                        "outputPath": {
+                            "base": "dist/poke-weakness",
+                            "browser": ""
+                        },
+                        "browser": "src/main.ts",
                         "tsConfig": "tsconfig.app.json",
                         "inlineStyleLanguage": "scss",
                         "assets": ["src/favicon.ico", "src/assets"],
-                        "styles": ["@angular/material/prebuilt-themes/indigo-pink.css", "src/styles.scss"],
-                        "scripts": []
+                        "styles": ["@angular/material/prebuilt-themes/indigo-pink.css", "src/styles.scss"]
                     },
                     "configurations": {
                         "production": {
@@ -50,12 +50,9 @@
                             ]
                         },
                         "development": {
-                            "buildOptimizer": false,
                             "optimization": false,
-                            "vendorChunk": true,
                             "extractLicenses": false,
-                            "sourceMap": true,
-                            "namedChunks": true
+                            "sourceMap": true
                         },
                         "docker": {
                             "fileReplacements": [
@@ -69,35 +66,38 @@
                     "defaultConfiguration": "production"
                 },
                 "serve": {
-                    "builder": "@angular-devkit/build-angular:dev-server",
+                    "builder": "@angular/build:dev-server",
                     "configurations": {
                         "production": {
-                            "browserTarget": "PokeWeakness:build:production"
+                            "buildTarget": "PokeWeakness:build:production"
                         },
                         "development": {
-                            "browserTarget": "PokeWeakness:build:development"
+                            "buildTarget": "PokeWeakness:build:development"
                         }
                     },
                     "defaultConfiguration": "development"
                 },
                 "extract-i18n": {
-                    "builder": "@angular-devkit/build-angular:extract-i18n",
+                    "builder": "@angular/build:extract-i18n",
                     "options": {
-                        "browserTarget": "PokeWeakness:build"
+                        "buildTarget": "PokeWeakness:build"
                     }
                 },
                 "test": {
-                    "builder": "@angular-devkit/build-angular:karma",
-                    "options": {
-                        "polyfills": ["zone.js", "zone.js/testing"],
-                        "tsConfig": "tsconfig.spec.json",
-                        "inlineStyleLanguage": "scss",
-                        "assets": ["src/favicon.ico", "src/assets"],
-                        "styles": ["@angular/material/prebuilt-themes/indigo-pink.css", "src/styles.scss"],
-                        "scripts": []
-                    }
+                    "builder": "@angular/build:unit-test"
                 }
             }
+        }
+    },
+    "schematics": {
+        "@schematics/angular:component": {
+            "type": "component"
+        },
+        "@schematics/angular:directive": {
+            "type": "directive"
+        },
+        "@schematics/angular:service": {
+            "type": "service"
         }
     }
 }

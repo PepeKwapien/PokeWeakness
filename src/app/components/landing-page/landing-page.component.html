@@ -1,17 +1,18 @@
 <div class="max-inner-width flex-center">
-    <div class="overflow-hidden" *ngIf="routingService.isOnRootPage()" @openClosed @visibleHidden>
-        <img src="assets/images/logo.png" alt="PokeWeakness logo" />
-        <div class="divided">
-            <p class="entry-text">The one and only place for all Pokemon beginners to <s>catch</s> beat them all!</p>
+    @if (routingService.isOnRootPage()) {
+        <div class="intro" animate.enter="intro-enter" animate.leave="intro-leave">
+            <div class="overflow-hidden">
+                <img src="assets/images/logo.png" alt="PokeWeakness logo" />
+                <div class="divided">
+                    <p class="entry-text">The one and only place for all Pokemon beginners to <s>catch</s> beat them all!</p>
+                </div>
+            </div>
         </div>
-    </div>
+    }
     <div class="flex-space-around-row search-container">
-        <img
-            *ngIf="!routingService.isOnRootPage()"
-            (click)="navigateToLandingPage()"
-            src="assets/images/logo2.png"
-            alt="PokeWeakness logo"
-            class="small-logo" />
+        @if (!routingService.isOnRootPage()) {
+            <img (click)="navigateToLandingPage()" src="assets/images/logo2.png" alt="PokeWeakness logo" class="small-logo" />
+        }
         <app-search-form></app-search-form>
     </div>
 </div>

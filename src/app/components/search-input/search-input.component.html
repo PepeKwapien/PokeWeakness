@@ -1,24 +1,22 @@
 <mat-form-field class="example-full-width">
-    <mat-label>{{ label }}</mat-label>
+    <mat-label>{{ label() }}</mat-label>
     <div class="form-with-spinner">
-        <input matInput placeholder="Ex. Charizard" [formControl]="inputControl" [matAutocomplete]="auto" />
-        <app-spinner *ngIf="formLoading"></app-spinner>
+        <input matInput placeholder="Ex. Charizard" [formControl]="inputControl()" [matAutocomplete]="auto" />
+        @if (formLoading()) {
+            <app-spinner></app-spinner>
+        }
     </div>
 </mat-form-field>
 
 <mat-autocomplete #auto="matAutocomplete">
-    <ng-container *ngIf="!searchOptions || searchOptions.length > 0; else nothingFound">
-        <mat-option
-            *ngFor="let option of searchOptions"
-            [value]="option.name"
-            class="option"
-            (click)="pokemonName.next(option.name)">
+    @for (option of searchOptions(); track option.name) {
+        <mat-option [value]="option.name" class="option" (click)="pokemonName.emit(option.name)">
             <span class="number">#{{ option.number }}</span
             ><span class="name">{{ option.name }}</span>
             <img [src]="option.image" [alt]="'Image of ' + option.name" class="image" />
         </mat-option>
-    </ng-container>
-    <ng-template #nothingFound>
-        <mat-option value="" (click)="searchOptions = null">No Pokemon with similar name</mat-option>
-    </ng-template>
+    }
+    @if (searchOptions()?.length === 0) {
+        <mat-option value="" (click)="searchOptions.set(null)">No Pokemon with similar name</mat-option>
+    }
 </mat-autocomplete>

@@ -1,12 +1,12 @@
-import { AfterViewInit, Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { PokemonType } from 'src/app/interfaces/pokemonType.interface';
 
 @Component({
     selector: 'app-type-box',
     templateUrl: './type-box.component.html',
-    styleUrls: ['./type-box.component.scss']
+    styleUrl: './type-box.component.scss'
 })
 export class TypeBoxComponent {
-    @Input() primaryType: PokemonType = { name: 'Death', color: 'black' };
-    @Input() secondaryType?: PokemonType;
+    public readonly primaryType = input<PokemonType>({ name: 'Death', color: 'black' });
+    public readonly secondaryType = input<PokemonType>();
 }

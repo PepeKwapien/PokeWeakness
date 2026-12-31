@@ -1,12 +1,11 @@
-import { AfterViewInit, Directive, ElementRef, SecurityContext } from '@angular/core';
+import { AfterViewInit, Directive, ElementRef, inject } from '@angular/core';
 import { allPokemonTypes } from '../constants/all-pokemon-types.const';
-import { DomSanitizer } from '@angular/platform-browser';
 
 @Directive({
     selector: '[appTypeHighlight]'
 })
 export class TypeHighlightDirective implements AfterViewInit {
-    constructor(private el: ElementRef, private sanitizer: DomSanitizer) {}
+    private readonly el: ElementRef<HTMLElement> = inject(ElementRef);
 
     ngAfterViewInit() {
         const html = this.el.nativeElement.innerHTML;
@@ -25,8 +24,6 @@ export class TypeHighlightDirective implements AfterViewInit {
             htmlAppend = htmlWithHighlightedTypes;
         }
 
-        // const sanitizedHtml = this.sanitizer.sanitize(SecurityContext.HTML, htmlAppend);
         this.el.nativeElement.innerHTML = htmlAppend;
     }
 }
-

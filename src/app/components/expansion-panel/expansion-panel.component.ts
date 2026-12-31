@@ -1,12 +1,13 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
+import { MatExpansionModule } from '@angular/material/expansion';
 
 @Component({
     selector: 'app-expansion-panel',
+    imports: [MatExpansionModule],
     templateUrl: './expansion-panel.component.html',
-    styleUrls: ['./expansion-panel.component.scss']
+    styleUrl: './expansion-panel.component.scss'
 })
 export class ExpansionPanelComponent {
-    @Input() title: string = 'Title';
-    @Input() description: string = 'Description';
+    public readonly title = input('Title');
+    public readonly description = input('Description');
 }
-

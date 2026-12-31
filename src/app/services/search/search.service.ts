@@ -1,33 +1,23 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, OnDestroy } from '@angular/core';
+import { OnDestroy, Service, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import {
-    map,
-    debounceTime,
-    distinctUntilChanged,
-    filter,
-    Subscription,
-    switchMap,
-    Subject,
-    Observable,
-    BehaviorSubject
-} from 'rxjs';
+import { map, debounceTime, distinctUntilChanged, filter, Subscription, switchMap, Observable, BehaviorSubject } from 'rxjs';
 import { PokemonSearchOption } from '../../interfaces/pokemonSearchOption.interface';
 import { environment } from 'src/environments/environment';
 import { shouldSubscriptionBeRereated } from 'src/app/helpers/subscription-creation-validator.helper';
 
-@Injectable({
-    providedIn: 'root'
-})
+@Service()
 export class SearchService implements OnDestroy {
-    private _searchFormGroup: FormGroup;
+    private readonly http = inject(HttpClient);
+
+    private _searchFormGroup: FormGroup = inject(FormBuilder).group({ pokemon: '' });
     private _searchsubscription$!: Subscription;
-    private _searchedPokemonsSubject$: Subject<PokemonSearchOption[]>;
+    private _searchedPokemonsSubject$: BehaviorSubject<PokemonSearchOption[] | null> = new BehaviorSubject<
+        PokemonSearchOption[] | null
+    >(null);
     private _searchRequestProcessing$: BehaviorSubject<boolean> = new BehaviorSubject(false);
 
-    constructor(private http: HttpClient, formBuilder: FormBuilder) {
-        this._searchedPokemonsSubject$ = new Subject();
-        this._searchFormGroup = formBuilder.group({ pokemon: '' });
+    constructor() {
         this.createSearchPhraseSubscription();
     }
 
@@ -39,7 +29,7 @@ export class SearchService implements OnDestroy {
         return this._searchFormGroup.get('pokemon')!.value;
     }
 
-    public get searchedPokemonSubject(): Observable<PokemonSearchOption[]> {
+    public get searchedPokemonSubject(): Observable<PokemonSearchOption[] | null> {
         return this._searchedPokemonsSubject$;
     }
 
@@ -52,8 +42,7 @@ export class SearchService implements OnDestroy {
     }
 
     public resetSuggestions() {
-        this._searchedPokemonsSubject$.complete();
-        this._searchedPokemonsSubject$ = new Subject();
+        this._searchedPokemonsSubject$.next(null);
     }
 
     ngOnDestroy(): void {

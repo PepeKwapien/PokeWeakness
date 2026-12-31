@@ -7,7 +7,7 @@ PokeAPI ──crawler──► Postgres ◄── PokemonBasics.API ◄──RES
 └───────────── ../PokemonBasics ─────────────┘
 ```
 
-Angular 16.1 (NgModules), Angular Material 16, RxJS 7.8, SCSS, Karma + Jasmine. No backend, storage or login of its own.
+Angular 22 (standalone components, zoneless, signal inputs), Angular Material 22, RxJS 7.8, SCSS, Vitest. No backend, storage or login of its own.
 
 ## Structure (`src/app`)
 
@@ -17,10 +17,11 @@ Files are grouped by kind, not by feature.
 | --- | --- |
 | `components/` | All components, pages included, one folder each |
 | `services/` | `PokemonService`, `SearchService`, `RoutingService` |
-| `modules/` | `PokemonPageModule` and `NotFoundModule` (one per lazy route), `SharedModule` (spinner) |
 | `interfaces/` | API responses and view models |
 | `constants/` | Type names with colors, table columns |
 | `directives/`, `enums/`, `helpers/` | Type highlighting; stat names; small functions and types |
+
+`app.config.ts` holds the app-wide providers, `app.routes.ts` the routes.
 
 Global styles: `src/styles.scss`, with variables, mixins and utility classes in `src/styles/`.
 
@@ -70,7 +71,7 @@ What each endpoint does exactly is described in **`../PokemonBasics/.harness/fea
 
 ## Running
 
-**Install:** `npm ci`. The Docker image builds with Node 22. Newer versions (measured with 26) work, but Angular 16 calls them unsupported.
+**Install:** `npm ci`. Angular 22 needs Node 22.22.3+, 24.15+ or 26+. The Docker image builds with Node 22; if that fails on the version, pull a newer `node:22-alpine`.
 
 **App:** `npm start`, at `http://localhost:4200`. Keep that port: it is the only origin the API's CORS setting allows.
 

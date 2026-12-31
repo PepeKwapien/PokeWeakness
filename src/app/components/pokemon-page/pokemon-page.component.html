@@ -1,5 +1,5 @@
 <div class="max-inner-width">
-    <ng-container *ngIf="pokemonService.pokemonGeneralInformationSubject$ | async as pokemon; else loading">
+    @if (pokemonService.pokemonGeneralInformationSubject$ | async; as pokemon) {
         <div class="divided">
             <div class="flex-space-around-row flex-children-fill pokemon-page-header">
                 <img [src]="pokemon.image" [alt]="'Image of ' + pokemon.name" class="type-box-pokemon-image" />
@@ -21,9 +21,7 @@
         <app-expansion-panel [title]="statTitle" [description]="statDescription">
             <app-stats-table [pokemonGeneralInformation]="pokemon"></app-stats-table>
         </app-expansion-panel>
-    </ng-container>
-
-    <ng-template #loading>
+    } @else {
         <app-spinner></app-spinner>
-    </ng-template>
+    }
 </div>

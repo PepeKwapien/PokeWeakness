@@ -32,3 +32,34 @@ app-search-form {
     width: clamp(40ch, 80%, 75ch);
     width: 100%;
 }
+
+// A grid row can shrink from its content's height to 0, which "height: auto" can't.
+.intro {
+    display: grid;
+    grid-template-rows: 1fr;
+
+    > * {
+        min-height: 0;
+    }
+}
+
+.intro-enter {
+    animation: intro-fade-in 700ms ease-in;
+}
+
+.intro-leave {
+    animation: intro-collapse 700ms ease-in-out forwards;
+}
+
+@keyframes intro-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes intro-collapse {
+    to {
+        grid-template-rows: 0fr;
+        opacity: 0;
+    }
+}

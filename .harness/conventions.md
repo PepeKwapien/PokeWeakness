@@ -15,11 +15,13 @@ How code is written here, and the decisions already made. When in doubt, copy th
 
 - Files go in the folder of their kind (`map.md`), named in kebab-case with their kind as a suffix: `base-stat.interface.ts`, `ability-table-fields.const.ts`. Some older interfaces are camelCase; leave them.
 - Import across folders with `src/app/...`.
-- NgModules, no standalone components (D4). A component is declared where it is used: `PokemonPageModule` for the Pokemon page, `AppModule` for the search and landing page, `SharedModule` (and exported) when more than one module needs it. A new page is a lazy route with its own module.
+- Standalone components (D4), without `standalone: true` because it is the default. A component lists what its template uses in `imports`. A new page is a `loadComponent` route in `app.routes.ts`.
 
 ## Components and services
 
-- Components that display data get it through `@Input()` and know no services; `AbilityTableComponent` is the reference. Pages and containers (`PokemonPageComponent`, `SearchFormComponent`) connect them to services.
+- Components that display data get it through `input()` and know no services; `AbilityTableComponent` is the reference. Pages and containers (`PokemonPageComponent`, `SearchFormComponent`) connect them to services.
+- Use `input()`, `output()`, `computed()`, `inject()`, `@Service()` and `@if`/`@for`, not `@Input()`, getters, constructor injection, `@Injectable` or `*ngIf`. Track `@for` by something stable, such as the name.
+- **There is no zone.js, and components are `OnPush`:** the page only updates when a signal it reads changes, an `async` pipe emits, an input changes or its own event fires. A plain field changed from elsewhere is not shown. Never replace a subject that a template subscribes to; emit on it.
 - HTTP calls only in `services/`, with the base URL from `environment`. Put user input in a path with `encodeURIComponent` (older calls don't yet, K5).
 - Navigation goes through `RoutingService`.
 - State lives in a service's `BehaviorSubject`. Templates read it with `async`; a manual `subscribe` in a component is ended in `ngOnDestroy`.
@@ -35,11 +37,11 @@ How code is written here, and the decisions already made. When in doubt, copy th
 - Color is never the only sign: show the multiplier, name or number too. Images have an `alt`.
 - It must work on a phone (360 px wide): people check it while playing.
 
-## Tests (Jasmine + Karma)
+## Tests (Vitest)
 
 - `<file>.spec.ts` next to the file. Names say the behavior: `it('shows "-" for a multiplier without types')`.
-- Import what the component needs (Material modules, `NoopAnimationsModule`, `RouterTestingModule`) or stub its children. Don't hide errors with `NO_ERRORS_SCHEMA`.
-- Services: `HttpClientTestingModule`; check the URL and what comes out for data, empty, 404 and 500. Debounce: `fakeAsync` with `tick(300)`.
+- Import the standalone component; provide what it injects (`provideHttpClient()`, `provideHttpClientTesting()`, `provideRouter([...])`). Set inputs with `fixture.componentRef.setInput` and wait with `await fixture.whenStable()`. Don't hide errors with `NO_ERRORS_SCHEMA`.
+- Services: `HttpTestingController`; check the URL and what comes out for data, empty, 404 and 500. Debounce: `vi.useFakeTimers()` with `vi.advanceTimersByTime(300)`. `fakeAsync` needs zone.js and doesn't work.
 - Example data has the real shape of an API answer, nulls included.
 - Tests never call the real API.
 - "Should create" alone isn't coverage.
@@ -58,7 +60,7 @@ Choices future work must follow. Don't reopen them silently: propose a change in
 
 **D3. The URL says which Pokemon is shown, by name.** *Why:* pages can be shared; names are the API's public key, its ids change with every crawl.
 
-**D4. Angular 16 with NgModules and Material, for now.** An upgrade, standalone components or another UI library is a contract of its own, best decided together with the new UI. *(Inferred)*
+**D4. The current Angular, the way `ng new` sets it up.** Since 2026-12-31: Angular 22 with standalone components, signals, zoneless, the esbuild builder and Vitest. *Why:* the owner asked for the newest standard, to make the new UI easier. Files keep their kind as a suffix (`.component.ts`), and `angular.json` makes `ng generate` do the same. The state in services is still RxJS. Another UI library is a contract of its own.
 
 **D5. No accounts, storage or backend here.** *(Inferred)*
 

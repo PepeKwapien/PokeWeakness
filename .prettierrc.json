@@ -6,5 +6,13 @@
     "bracketSpacing": true,
     "bracketSameLine": true,
     "endOfLine": "crlf",
-    "printWidth": 130
+    "printWidth": 130,
+    "overrides": [
+        {
+            "files": "*.html",
+            "options": {
+                "parser": "angular"
+            }
+        }
+    ]
 }

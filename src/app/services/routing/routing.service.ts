@@ -1,15 +1,15 @@
-import { Injectable } from '@angular/core';
+import { Service, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
-@Injectable({
-    providedIn: 'root'
-})
+@Service()
 export class RoutingService {
-    constructor(private router: Router) {}
+    private readonly router = inject(Router);
 
-    public isOnRootPage(): boolean {
+    public readonly isOnRootPage = computed(() => {
+        // router.url isn't a signal: reading the last navigation recalculates this after each one
+        this.router.lastSuccessfulNavigation();
         return this.router.url === '/';
-    }
+    });
 
     public navigateToLandingPage() {
         this.router.navigate(['/']);

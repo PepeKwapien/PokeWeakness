@@ -1,6 +1,6 @@
 # PokeWeakness
 
-An Angular 16 app that shows at a glance how to beat a Pokemon: which types hurt it, its abilities and its stats. All data comes from the owner's own API, [PokemonBasics](https://github.com/PepeKwapien/PokemonBasics), checked out next to this repository in `../PokemonBasics`.
+An Angular 22 app that shows at a glance how to beat a Pokemon: which types hurt it, its abilities and its stats. All data comes from the owner's own API, [PokemonBasics](https://github.com/PepeKwapien/PokemonBasics), checked out next to this repository in `../PokemonBasics`.
 
 ## The harness: read before changing code
 

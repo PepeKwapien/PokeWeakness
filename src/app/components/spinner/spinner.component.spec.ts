@@ -1,21 +1,11 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { SpinnerComponent } from './spinner.component';
 
 describe('SpinnerComponent', () => {
-    let component: SpinnerComponent;
-    let fixture: ComponentFixture<SpinnerComponent>;
-
-    beforeEach(() => {
-        TestBed.configureTestingModule({
-            declarations: [SpinnerComponent]
-        });
-        fixture = TestBed.createComponent(SpinnerComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-    });
-
-    it('should create', () => {
-        expect(component).toBeTruthy();
+    it('shows an image', async () => {
+        const fixture = TestBed.createComponent(SpinnerComponent);
+        await fixture.whenStable();
+        expect(fixture.nativeElement.querySelector('img')).not.toBeNull();
     });
 });

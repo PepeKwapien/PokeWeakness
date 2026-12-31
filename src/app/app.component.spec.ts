@@ -1,31 +1,26 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { provideRouter } from '@angular/router';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
     beforeEach(() =>
         TestBed.configureTestingModule({
-            imports: [RouterTestingModule],
-            declarations: [AppComponent]
+            providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
         })
     );
 
-    it('should create the app', () => {
-        const fixture = TestBed.createComponent(AppComponent);
-        const app = fixture.componentInstance;
-        expect(app).toBeTruthy();
-    });
-
     it(`should have as title 'PokeWeakness'`, () => {
         const fixture = TestBed.createComponent(AppComponent);
-        const app = fixture.componentInstance;
-        expect(app.title).toEqual('PokeWeakness');
+        expect(fixture.componentInstance.title).toEqual('PokeWeakness');
     });
 
-    it('should render title', () => {
+    it('shows the landing page with the search', async () => {
         const fixture = TestBed.createComponent(AppComponent);
-        fixture.detectChanges();
+        await fixture.whenStable();
         const compiled = fixture.nativeElement as HTMLElement;
-        expect(compiled.querySelector('.content span')?.textContent).toContain('PokeWeakness app is running!');
+        expect(compiled.querySelector('.entry-text')?.textContent).toContain('beat them all!');
+        expect(compiled.querySelector('input')).not.toBeNull();
     });
 });

@@ -1,27 +1,19 @@
-import { animate, style, transition, trigger } from '@angular/animations';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { SearchFormComponent } from 'src/app/components/search-form/search-form.component';
 import { PokemonService } from 'src/app/services/pokemon/pokemon.service';
 import { RoutingService } from 'src/app/services/routing/routing.service';
 import { SearchService } from 'src/app/services/search/search.service';
 
 @Component({
     selector: 'app-landing-page',
+    imports: [SearchFormComponent],
     templateUrl: './landing-page.component.html',
-    styleUrls: ['./landing-page.component.scss'],
-    animations: [
-        trigger('openClosed', [transition(':leave', [animate('700ms 0ms ease-in-out', style({ height: 0 }))])]),
-        trigger('visibleHidden', [
-            transition(':leave', [style({ opacity: 1 }), animate('700ms 0ms ease-in-out', style({ opacity: 0 }))]),
-            transition(':enter', [style({ opacity: 0 }), animate('700ms 0ms ease-in', style({ opacity: 1 }))])
-        ])
-    ]
+    styleUrl: './landing-page.component.scss'
 })
 export class LandingPageComponent {
-    constructor(
-        public routingService: RoutingService,
-        private pokemonService: PokemonService,
-        private searchService: SearchService
-    ) {}
+    public readonly routingService = inject(RoutingService);
+    private readonly pokemonService = inject(PokemonService);
+    private readonly searchService = inject(SearchService);
 
     public navigateToLandingPage() {
         this.searchService.pokemonFormControl.patchValue('');
