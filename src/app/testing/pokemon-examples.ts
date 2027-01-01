@@ -1,4 +1,5 @@
 import { PokemonDefensiveCharacteristics } from 'src/app/interfaces/pokemonDefensiveCharacteristics.interface';
+import { PokemonForm } from 'src/app/interfaces/pokemon-form.interface';
 import { PokemonType } from 'src/app/interfaces/pokemonType.interface';
 
 // Answers of the API, for tests only. The app itself gets its types from the API (D1).
@@ -53,6 +54,15 @@ const withRelations = (type: PokemonType) => ({
     doubleFrom: []
 });
 
+const rotomForms: PokemonForm[] = [
+    { name: 'Rotom', image: 'https://sprites.example/479.png' },
+    { name: 'Rotom Fan', image: 'https://sprites.example/10011.png' },
+    { name: 'Rotom Frost', image: 'https://sprites.example/10010.png' },
+    { name: 'Rotom Heat', image: 'https://sprites.example/10008.png' },
+    { name: 'Rotom Mow', image: 'https://sprites.example/10012.png' },
+    { name: 'Rotom Wash', image: 'https://sprites.example/10009.png' }
+];
+
 export const rotomWash = {
     name: 'Rotom Wash',
     image: 'https://sprites.example/10009.png',
@@ -78,7 +88,8 @@ export const rotomWash = {
         double: ['Grass', 'Ground']
     }),
     primaryType: withRelations(typeExamples['Electric']),
-    secondaryType: withRelations(typeExamples['Water'])
+    secondaryType: withRelations(typeExamples['Water']),
+    forms: rotomForms
 };
 
 export const spiritomb = {
@@ -97,7 +108,8 @@ export const spiritomb = {
     ],
     defensiveRelations: createRelations({ no: ['Normal', 'Fighting', 'Psychic'], half: ['Poison'], double: ['Fairy'] }),
     primaryType: withRelations(typeExamples['Ghost']),
-    secondaryType: withRelations(typeExamples['Dark'])
+    secondaryType: withRelations(typeExamples['Dark']),
+    forms: [] as PokemonForm[]
 };
 
 export const gyarados = {
@@ -120,7 +132,11 @@ export const gyarados = {
         quadruple: ['Electric']
     }),
     primaryType: withRelations(typeExamples['Water']),
-    secondaryType: withRelations(typeExamples['Flying'])
+    secondaryType: withRelations(typeExamples['Flying']),
+    forms: [
+        { name: 'Gyarados', image: 'https://sprites.example/130.png' },
+        { name: 'Gyarados Mega', image: 'https://sprites.example/10041.png' }
+    ]
 };
 
 export const pikachu = {
@@ -136,7 +152,69 @@ export const pikachu = {
     abilities: [{ name: 'Static', effect: 'Whenever a move makes contact with this Pokémon, its user may be paralyzed.' }],
     defensiveRelations: createRelations({ half: ['Electric', 'Flying', 'Steel'], double: ['Ground'] }),
     primaryType: withRelations(typeExamples['Electric']),
-    secondaryType: null
+    secondaryType: null,
+    forms: [
+        { name: 'Pikachu', image: 'https://sprites.example/25.png' },
+        { name: 'Pikachu Gmax', image: 'https://sprites.example/10199.png' },
+        { name: 'Pikachu Starter', image: 'https://sprites.example/10158.png' }
+    ]
+};
+
+// The same answer as in the tests of PokemonBasics
+export const charizardForms: PokemonForm[] = [
+    { name: 'Charizard', image: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/6.png' },
+    { name: 'Charizard Mega X', image: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10034.png' },
+    { name: 'Charizard Mega Y', image: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10035.png' },
+    { name: 'Charizard Gmax', image: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10196.png' }
+];
+
+export const charizard = {
+    name: 'Charizard',
+    image: charizardForms[0].image,
+    number: 6,
+    hp: 78,
+    attack: 84,
+    specialAttack: 109,
+    defense: 78,
+    specialDefense: 85,
+    speed: 100,
+    abilities: [
+        {
+            name: 'Blaze',
+            effect: 'When this Pokémon has 1/3 or less of its HP remaining, its fire-type moves inflict 1.5× damage.'
+        }
+    ],
+    defensiveRelations: createRelations({
+        no: ['Ground'],
+        quarter: ['Grass', 'Bug'],
+        half: ['Fire', 'Fighting', 'Steel', 'Fairy'],
+        double: ['Water', 'Electric'],
+        quadruple: ['Rock']
+    }),
+    primaryType: withRelations(typeExamples['Fire']),
+    secondaryType: withRelations(typeExamples['Flying']),
+    forms: charizardForms
+};
+
+export const charizardMegaX = {
+    name: 'Charizard Mega X',
+    image: charizardForms[1].image,
+    number: 6,
+    hp: 78,
+    attack: 130,
+    specialAttack: 130,
+    defense: 111,
+    specialDefense: 85,
+    speed: 100,
+    abilities: [{ name: 'Tough Claws', effect: 'Strengthens moves that make contact to 1.33× their power.' }],
+    defensiveRelations: createRelations({
+        quarter: ['Fire', 'Grass'],
+        half: ['Electric', 'Bug', 'Steel'],
+        double: ['Ground', 'Rock', 'Dragon']
+    }),
+    primaryType: withRelations(typeExamples['Fire']),
+    secondaryType: withRelations(typeExamples['Dragon']),
+    forms: charizardForms
 };
 
 /** Made up: everything that can be missing is missing. */
@@ -153,5 +231,6 @@ export const pokemonWithoutData = {
     abilities: [],
     defensiveRelations: createRelations({}),
     primaryType: withRelations(typeExamples['Normal']),
-    secondaryType: null
+    secondaryType: null,
+    forms: [] as PokemonForm[]
 };

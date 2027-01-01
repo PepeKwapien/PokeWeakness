@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { SearchService } from 'src/app/services/search/search.service';
-import { gyarados, pokemonWithoutData, rotomWash } from 'src/app/testing/pokemon-examples';
+import { gyarados, pokemonWithoutData, rotomWash, spiritomb } from 'src/app/testing/pokemon-examples';
 
 import { PokemonPageComponent } from './pokemon-page.component';
 
@@ -84,6 +84,34 @@ describe('PokemonPageComponent', () => {
         query('button')?.click();
         await answer('Rotom%20Wash', rotomWash);
         expect(query('h1')?.textContent).toBe('Rotom Wash');
+    });
+
+    it('shows the forms after the attack and before the abilities, with the open one marked', async () => {
+        await answer('Rotom%20Wash', rotomWash);
+        expect(query('app-pokemon-header')?.nextElementSibling).toBe(query('main'));
+        expect([...element().querySelectorAll('h2')].map((heading) => heading.textContent)).toEqual([
+            'Attack with',
+            'Forms',
+            'Check its ability first',
+            'Base stats',
+            'Avoid'
+        ]);
+        const forms = query('app-alternate-forms-section');
+        expect(forms?.querySelectorAll('a').length).toBe(6);
+        expect(forms?.querySelector('[aria-current]')?.textContent?.trim()).toBe('Rotom Wash');
+    });
+
+    it('marks the open form by the name in the answer, however the address is written', async () => {
+        await harness.navigateByUrl('/rotom%20wash');
+        await answer('rotom%20wash', rotomWash);
+        expect(query('app-alternate-forms-section [aria-current]')?.textContent?.trim()).toBe('Rotom Wash');
+    });
+
+    it('has no section and no heading for the forms when there are none', async () => {
+        await answer('Rotom%20Wash', spiritomb);
+        expect(query('app-alternate-forms-section')).toBeNull();
+        expect(element().textContent).not.toContain('Forms');
+        expect(query('.side')?.firstElementChild).toBe(query('app-ability-section'));
     });
 
     it('shows missing data as missing', async () => {

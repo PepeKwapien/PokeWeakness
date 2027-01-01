@@ -39,7 +39,7 @@ All are lazy. All but home are children of `MainLayoutComponent`, the bar with t
 ## Data flow
 
 - **Search:** `SearchInput` → `SearchService.pokemonFormControl` → trim, 300 ms debounce, skip repeated → `GET search` → `searchState$` → options of the autocomplete. `setPhrase` puts a text in the field without searching.
-- **Selection:** a chosen option only navigates to `/<name>`. **The address decides what is loaded:** `PokemonPage` reads `:pokemon` → `PokemonService.load` → `GET general` → `pokemonState$` (loading, loaded or failed) → the page. Leaving the page clears the state and cancels the request.
+- **Selection:** a chosen option or form only navigates to `/<name>`. **The address decides what is loaded:** `PokemonPage` reads `:pokemon` → `PokemonService.load` → `GET general` → `pokemonState$` (loading, loaded or failed) → the page. Leaving the page clears the state and cancels the request.
 - **Failures:** caught inside `switchMap`, so the streams never end. A 404 goes to `/missingno` in place of the failed address, with the name in the state of the history entry; anything else is the state "failed".
 - **Home** asks for the featured Pokemon with `getPokemonGeneralInformation`, outside of that state.
 

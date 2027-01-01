@@ -8,8 +8,8 @@ Run from the repository root with the Bash tool, after `npm ci` when `node_modul
 
 | Gate | Command | Passes when |
 | --- | --- | --- |
-| Build | `npm run build 2>&1 \| grep -iE "rror\|warning\|Initial total"` | no errors and no warnings (baseline: initial bundle 386 kB; over 500 kB is a warning, 1 MB an error) |
-| Tests | `npx ng test --watch=false 2>&1 \| grep -E "×\|FAIL\|rror\|Tests"` | `Tests n passed`, no failures and no unhandled errors (baseline: 169) |
+| Build | `npm run build 2>&1 \| grep -iE "rror\|warning\|Initial total"` | no errors and no warnings (baseline: initial bundle 388 kB; over 500 kB is a warning, 1 MB an error) |
+| Tests | `npx ng test --watch=false 2>&1 \| grep -E "×\|FAIL\|rror\|Tests"` | `Tests n passed`, no failures and no unhandled errors (baseline: 183) |
 | Formatting | `npx prettier --end-of-line auto --check <files you added or changed>` | "All matched files use Prettier code style!" |
 | Docker build | `npm run docker 2>&1 \| grep -iE "rror\|warning\|Initial total"` | only when environments, `angular.json`, packages or Docker files changed: no errors |
 
@@ -18,7 +18,7 @@ Run from the repository root with the Bash tool, after `npm ci` when `node_modul
 - When a change alters a baseline, update this file in the same change.
 - When a change is visible, also look at it in the browser if you can ([map.md](map.md#running)), at desktop width and at 360 px. Say what was not seen.
 
-Baselines measured on 2027-01-01 after contract 001, with Node 26.
+Baselines measured on 2027-01-01 after contract 002, with Node 26.
 
 ## Definition of done
 

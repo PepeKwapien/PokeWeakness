@@ -1,4 +1,5 @@
 import { Ability } from './ability.interface';
+import { PokemonForm } from './pokemon-form.interface';
 import { PokemonDefensiveCharacteristics } from './pokemonDefensiveCharacteristics.interface';
 import { PokemonTypeCharacteristics } from './pokemonTypeCharacteristics.interface';
 
@@ -16,4 +17,6 @@ export interface PokemonGeneralInformation {
     defensiveRelations: PokemonDefensiveCharacteristics;
     primaryType: PokemonTypeCharacteristics;
     secondaryType: PokemonTypeCharacteristics | null;
+    /** The Pokemon to switch to, this one included. Empty when there is nothing to switch to. */
+    forms: PokemonForm[];
 }

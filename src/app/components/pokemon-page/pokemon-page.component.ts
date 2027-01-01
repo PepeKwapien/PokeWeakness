@@ -3,6 +3,7 @@ import { Component, OnDestroy, inject, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AbilitySectionComponent } from 'src/app/components/ability-section/ability-section.component';
+import { AlternateFormsSectionComponent } from 'src/app/components/alternate-forms-section/alternate-forms-section.component';
 import { AttackSectionComponent } from 'src/app/components/attack-section/attack-section.component';
 import { AvoidSectionComponent } from 'src/app/components/avoid-section/avoid-section.component';
 import { ErrorScreenComponent } from 'src/app/components/error-screen/error-screen.component';
@@ -18,6 +19,7 @@ import { SearchService } from 'src/app/services/search/search.service';
     imports: [
         AsyncPipe,
         AbilitySectionComponent,
+        AlternateFormsSectionComponent,
         AttackSectionComponent,
         AvoidSectionComponent,
         ErrorScreenComponent,

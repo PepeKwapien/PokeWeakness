@@ -17,7 +17,6 @@ What the owner wants next, in no fixed order, and what the API has for it (as of
 | Ready to use recommendations against the selected Pokemon | Type relations are served. The rules for a recommendation are still to be decided by the owner |
 | Emphasize threats: abilities | Served as name and effect **text** only. Which types an ability blocks or weakens isn't in the database as data, nor is it served whether an ability is hidden |
 | Emphasize threats: tricky moves it can learn (maybe) | In the database, not served |
-| Show alternate forms of the same Pokemon | In the database with their kind, not served |
 | Show evolutions | In the database, not served |
 
 Each of them probably needs a contract in PokemonBasics first: [map.md](map.md#working-with-pokemonbasics).

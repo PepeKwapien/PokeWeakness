@@ -1,0 +1,103 @@
+@use '../../../styles/variables' as *;
+
+$gap: 8px;
+$border: 1px;
+$current-border: 3px;
+$padding: 4px;
+$card-width: 104px;
+$focus-room: 6px; // A list that scrolls cuts off the outline around a card
+$bar-room: 16px; // Many browsers draw the scrollbar over the list, 10 px high under the mouse. It must not cover the cards
+
+.list {
+    // How many cards fit. The part after the point is a cut-off one, which shows that there are more
+    --visible: 3.3;
+    // How far the list goes past the section on each side: on a phone to the edge of the screen
+    --bleed: 16px;
+    position: relative; // The position of the current form is measured from here
+    display: flex;
+    gap: $gap;
+    margin: (-$focus-room) calc(-1 * var(--bleed)) (-$bar-room); // The room is taken from the gaps around the list
+    padding: $focus-room var(--bleed) $bar-room;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: $muted-line transparent;
+    list-style: none;
+}
+
+.item {
+    flex: none;
+    width: calc((100% + var(--bleed)) / var(--visible) - #{$gap});
+    min-width: min-content; // Never breaks a long word
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    min-height: 100px;
+    padding: $padding $padding 8px;
+    border: $border solid $line;
+    border-radius: 8px;
+    background: white;
+    color: $text;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+
+    &:hover {
+        background: $highlight;
+    }
+
+    // The thick border is there so that color isn't the only sign. It takes its room from the padding
+    &[aria-current] {
+        padding: $padding - ($current-border - $border);
+        border: $current-border solid $text;
+        background: $yellow;
+    }
+}
+
+.image {
+    width: 64px;
+    height: 64px;
+}
+
+@media (min-width: 480px) {
+    .list {
+        --visible: 4.3;
+    }
+}
+
+@media (min-width: 600px) {
+    .list {
+        --visible: 5.3;
+    }
+}
+
+// From here on the six forms that a Pokemon can have fit
+@media (min-width: 720px) and (max-width: #{$wide - 0.02px}) {
+    .item {
+        width: $card-width;
+    }
+}
+
+// In the right column
+@media (min-width: $wide) {
+    .list {
+        --visible: 3.3;
+        --bleed: #{$focus-room};
+    }
+}
+
+// The column has its full width: exactly four cards
+@media (min-width: 1220px) {
+    .list {
+        --visible: 4.3;
+    }
+
+    .list:not(:has(> :nth-child(5))) .item {
+        width: $card-width;
+    }
+}

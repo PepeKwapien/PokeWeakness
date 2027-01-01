@@ -1,0 +1,23 @@
+<section class="section">
+    <div class="section-heading">
+        <h2 id="forms-heading">Forms</h2>
+        <span class="section-hint">Weaknesses can differ</span>
+    </div>
+    <nav aria-labelledby="forms-heading">
+        <ul #list class="list">
+            @for (form of forms(); track form.name) {
+                <li class="item">
+                    <a
+                        #link
+                        class="form"
+                        [routerLink]="['/', form.name]"
+                        [attr.aria-current]="form.name === currentName() ? 'page' : null"
+                        (focus)="onFocus(link)">
+                        <app-pokemon-image class="image" [image]="form.image"></app-pokemon-image>
+                        <span class="name">{{ form.name }}</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </nav>
+</section>

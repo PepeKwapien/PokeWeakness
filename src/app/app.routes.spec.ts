@@ -4,7 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { SearchService } from 'src/app/services/search/search.service';
-import { gyarados, rotomWash } from 'src/app/testing/pokemon-examples';
+import { charizard, charizardMegaX, gyarados, pikachu, rotomWash } from 'src/app/testing/pokemon-examples';
 import { AppComponent } from './app.component';
 import { routes } from './app.routes';
 
@@ -131,5 +131,101 @@ describe('routes', () => {
         await open('/');
         expect(late.cancelled).toBe(true);
         expect(router.url).toBe('/');
+    });
+
+    describe('switching between forms', () => {
+        const query = (selector: string) => fixture.nativeElement.querySelector(selector) as HTMLElement | null;
+        const textsOf = (selector: string) =>
+            [...fixture.nativeElement.querySelectorAll(selector)].map((element: Element) => element.textContent?.trim());
+        const currentForm = () => textsOf('app-alternate-forms-section [aria-current]');
+        const choose = (name: string) =>
+            [...fixture.nativeElement.querySelectorAll('app-alternate-forms-section a')]
+                .find((link: Element) => link.textContent?.trim() === name)
+                .click();
+
+        beforeEach(async () => {
+            await open('/Charizard');
+            await answer('Charizard', charizard);
+        });
+
+        it('shows everything about the chosen form at its own address', async () => {
+            expect(currentForm()).toEqual(['Charizard']);
+            expect(textsOf('app-attack-section .name')).toEqual(['Rock', 'Water', 'Electric']);
+
+            choose('Charizard Mega X');
+            await isAt('/Charizard%20Mega%20X');
+            expect(title()).toBe('Looking up Charizard Mega X…');
+            await answer('Charizard%20Mega%20X', charizardMegaX);
+
+            expect(title()).toBe('Charizard Mega X');
+            expect(currentForm()).toEqual(['Charizard Mega X']);
+            expect(textsOf('app-pokemon-header app-type-badge')).toEqual(['Fire', 'Dragon']);
+            expect(textsOf('app-attack-section .name')).toEqual(['Ground', 'Rock', 'Dragon']);
+            expect(textsOf('app-ability-section h3')).toEqual(['Tough Claws']);
+            expect(query('app-avoid-section')?.textContent).toMatch(/Electric.*Bug.*Steel/);
+            expect(query('app-stats-section')?.textContent).toContain('111');
+            expect(inputValue()).toBe('Charizard Mega X');
+        });
+
+        it('goes through the forms one by one with Back and Forward', async () => {
+            choose('Charizard Mega X');
+            await isAt('/Charizard%20Mega%20X');
+            await answer('Charizard%20Mega%20X', charizardMegaX);
+
+            back();
+            await isAt('/Charizard');
+            await answer('Charizard', charizard);
+            expect(currentForm()).toEqual(['Charizard']);
+
+            forward();
+            await isAt('/Charizard%20Mega%20X');
+            await answer('Charizard%20Mega%20X', charizardMegaX);
+            expect(currentForm()).toEqual(['Charizard Mega X']);
+        });
+
+        it('shows the error screen at the address of a form that could not be loaded, and can try again', async () => {
+            choose('Charizard Gmax');
+            await isAt('/Charizard%20Gmax');
+            await fail('Charizard%20Gmax', 500);
+            expect(router.url).toBe('/Charizard%20Gmax');
+            expect(title()).toBe('Couldn’t load Charizard Gmax');
+
+            query('app-error-screen button')?.click();
+            await answer('Charizard%20Gmax', { ...charizard, name: 'Charizard Gmax' });
+            expect(currentForm()).toEqual(['Charizard Gmax']);
+        });
+
+        it('opens the not found page for a form that does not exist, and goes back to the form before', async () => {
+            choose('Charizard Gmax');
+            await isAt('/Charizard%20Gmax');
+            await fail('Charizard%20Gmax', 404);
+            await isAt('/missingno');
+            expect(title()).toBe('No Pokemon called Charizard Gmax');
+
+            back();
+            await isAt('/Charizard');
+            await answer('Charizard', charizard);
+            expect(currentForm()).toEqual(['Charizard']);
+        });
+
+        it('opens a form that only its own page lists, and leaves it out on the page of another form', async () => {
+            const [first, gmax, starter] = pikachu.forms;
+            const libre = { name: 'Pikachu Libre', image: 'https://sprites.example/10084.png' };
+            await open('/Pikachu%20Libre');
+            await answer('Pikachu%20Libre', { ...pikachu, ...libre, forms: [first, gmax, libre, starter] });
+            expect(currentForm()).toEqual(['Pikachu Libre']);
+            expect(textsOf('app-alternate-forms-section a')).toEqual([
+                'Pikachu',
+                'Pikachu Gmax',
+                'Pikachu Libre',
+                'Pikachu Starter'
+            ]);
+
+            choose('Pikachu');
+            await isAt('/Pikachu');
+            await answer('Pikachu', pikachu);
+            expect(currentForm()).toEqual(['Pikachu']);
+            expect(textsOf('app-alternate-forms-section a')).toEqual(['Pikachu', 'Pikachu Gmax', 'Pikachu Starter']);
+        });
     });
 });
