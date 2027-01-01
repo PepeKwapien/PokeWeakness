@@ -3,6 +3,12 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
     {
         path: '',
+        pathMatch: 'full',
+        loadComponent: () => import('./components/home-page/home-page.component').then((m) => m.HomePageComponent)
+    },
+    {
+        path: '',
+        loadComponent: () => import('./components/main-layout/main-layout.component').then((m) => m.MainLayoutComponent),
         children: [
             {
                 path: 'missingno',

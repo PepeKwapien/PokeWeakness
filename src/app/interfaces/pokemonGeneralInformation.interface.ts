@@ -4,8 +4,8 @@ import { PokemonTypeCharacteristics } from './pokemonTypeCharacteristics.interfa
 
 export interface PokemonGeneralInformation {
     name: string;
-    image: string;
-    number?: number;
+    image: string | null;
+    number: number | null;
     hp: number;
     attack: number;
     specialAttack: number;
@@ -15,5 +15,5 @@ export interface PokemonGeneralInformation {
     abilities: Ability[];
     defensiveRelations: PokemonDefensiveCharacteristics;
     primaryType: PokemonTypeCharacteristics;
-    secondaryType?: PokemonTypeCharacteristics;
+    secondaryType: PokemonTypeCharacteristics | null;
 }

@@ -1,88 +1,106 @@
 @use './variables' as *;
+@use './mixins' as *;
 
-@mixin flex-center() {
+// The sections of the Pokemon page
+.section {
     display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 12px;
+
+    h2 {
+        @include heading(24px);
+    }
+}
+
+.section-hint {
+    color: $muted-text;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.note,
+.empty {
+    color: $muted-text;
+    font-size: 15px;
+}
+
+.card {
+    padding: 14px 16px;
+    border: 1px solid $line;
+    border-radius: 8px;
+    background: white;
+}
+
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+// A screen with only a message: loading, not found, error
+.message-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
-    align-items: center;
-}
+    gap: 14px;
+    min-height: min(576px, 100dvh - 68px);
+    padding: 28px 28px 40px;
+    font-size: 17px;
+    text-align: center;
+    overflow-wrap: anywhere;
 
-.max-inner-width {
-    max-width: 80%;
-    margin: auto;
-}
-
-.flex-center-column {
-    @include flex-center();
-    flex-direction: column;
-}
-
-.flex-center-row {
-    @include flex-center();
-    flex-direction: row;
-}
-
-.flex-space-around-row {
-    @include flex-center();
-    justify-content: space-around;
-}
-
-.flex-children-fill {
-    & > * {
-        flex: 1;
+    h1 {
+        @include heading(27px);
+        margin-bottom: 4px;
     }
 }
 
-.divided,
-.divided-after,
-.divided-before {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin: 1em 0em 1em 0;
+.message-pokeball {
+    width: 120px;
 }
 
-.divided::after,
-.divided-after::after {
-    content: '';
-    height: 2px;
-    width: 100%;
-    background-color: black;
+.wobble {
+    animation: wobble 1.4s ease-in-out infinite;
+    transform-origin: 50% 100%;
 }
 
-.divided::before,
-.divided-before::before {
-    content: '';
-    height: 1.5px;
-    width: 100%;
-    background-color: black;
+@keyframes wobble {
+    0%,
+    60%,
+    100% {
+        transform: rotate(0);
+    }
+    15% {
+        transform: rotate(-18deg);
+    }
+    35% {
+        transform: rotate(18deg);
+    }
 }
 
-.overflow-hidden {
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
     overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
-.text-align-center {
-    text-align: center !important;
-}
-
-.table-cell-y-padding {
-    padding-top: calc($margin + 4px) !important;
-    padding-bottom: calc($margin + 4px) !important;
-}
-
-.shadow {
-    box-shadow: $shadow-offset-x $shadow-offset-y $shadow-blur $shadow-spread $shadow-color;
-    transition: box-shadow 0.3s ease-in-out;
-
-    &:hover {
-        box-shadow: $shadow-offset-x $shadow-offset-y 16px $shadow-spread $shadow-color;
-    }
-}
-
-.text-shadow {
-    text-shadow: $text-shadow-offset-x $text-shadow-offset-y $text-shadow-blur $text-shadow-color;
-    transition: text-shadow 0.3s ease-in-out;
-    &:hover {
-        text-shadow: $text-shadow-offset-x $text-shadow-offset-y 4px $text-shadow-color;
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
     }
 }

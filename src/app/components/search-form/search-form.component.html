@@ -1,5 +1,6 @@
-<app-search-input
-    [inputControl]="againstFormControl"
-    [searchOptions]="searchService.searchedPokemonSubject | async"
-    (pokemonName)="notifyWithPokemonName($event)"
-    [formLoading]="(searchService.searchRequestProcessing | async) === true"></app-search-input>
+@if (searchService.searchState$ | async; as state) {
+    <app-search-input
+        [inputControl]="searchService.pokemonFormControl"
+        [searchState]="state"
+        (pokemonName)="openPokemon($event)"></app-search-input>
+}

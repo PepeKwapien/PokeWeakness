@@ -1,28 +1,44 @@
-mat-form-field,
-mat-label,
+@use '../../../styles/variables' as *;
+
+:host {
+    --height: var(--search-height, 48px);
+    position: relative;
+    display: block;
+}
+
 input {
     width: 100%;
+    height: var(--height);
+    padding: 0 12px 0 44px;
+    border: 2px solid $text;
+    border-radius: 8px;
+    background: white;
+    box-shadow: var(--search-shadow, none);
+    color: $text;
+    font: 500 17px $text-font;
+
+    &::placeholder {
+        color: $muted-text;
+        opacity: 1;
+    }
 }
 
-.number {
-    font-size: 1.2rem;
+.icon,
+.searching {
+    position: absolute;
+    top: calc(var(--height) / 2 - 10px);
+    width: 20px;
+    color: $text;
 }
 
-.image {
-    max-width: 10em;
-    max-height: 5em;
+.icon {
+    left: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
 }
 
-::ng-deep mat-option > span {
-    width: 100%;
-
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.form-with-spinner {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.searching {
+    right: 40px;
 }

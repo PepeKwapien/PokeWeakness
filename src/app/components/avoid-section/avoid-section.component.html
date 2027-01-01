@@ -1,0 +1,18 @@
+<section class="section">
+    <div class="section-heading">
+        <h2>Avoid</h2>
+        <span class="section-hint">Weak or no damage</span>
+    </div>
+    @for (group of groups(); track group.multiplier) {
+        <div class="group">
+            <h3 class="multiplier" [class]="group.cssClass">{{ group.multiplier }}</h3>
+            <div class="badges">
+                @for (type of group.types; track type.name) {
+                    <app-type-badge [type]="type"></app-type-badge>
+                } @empty {
+                    <span class="empty">None</span>
+                }
+            </div>
+        </div>
+    }
+</section>

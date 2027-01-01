@@ -1,43 +1,50 @@
-import { Component } from '@angular/core';
+import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
 import { RoutingService } from './routing.service';
 
-@Component({ template: '' })
-class EmptyPageComponent {}
-
 describe('RoutingService', () => {
     let service: RoutingService;
+    let router: Router;
+    const urlIs = (url: string) => vi.waitFor(() => expect(router.url).toBe(url));
 
-    beforeEach(() => {
+    beforeEach(async () => {
         TestBed.configureTestingModule({
             providers: [
                 provideRouter([
-                    { path: '', pathMatch: 'full', component: EmptyPageComponent },
-                    { path: ':pokemon', component: EmptyPageComponent }
+                    { path: '', pathMatch: 'full', children: [] },
+                    { path: ':pokemon', children: [] }
                 ])
             ]
         });
         service = TestBed.inject(RoutingService);
+        router = TestBed.inject(Router);
+        router.initialNavigation();
+        await router.navigateByUrl('/start');
     });
 
-    it('knows whether the root page is open after each navigation', async () => {
-        const router = TestBed.inject(Router);
-        expect(service.isOnRootPage()).toBe(true);
-        await router.navigateByUrl('/charizard');
-        expect(service.isOnRootPage()).toBe(false);
-        await router.navigateByUrl('/');
-        expect(service.isOnRootPage()).toBe(true);
+    it.each([
+        ['Rotom Wash', '/Rotom%20Wash'],
+        ['a/b?c#d', '/a%2Fb%3Fc%23d']
+    ])('opens the page of "%s"', async (name, url) => {
+        service.navigateToPokemonPage(name);
+        await urlIs(url);
     });
 
-    it('navigates to the pages', async () => {
-        const router = TestBed.inject(Router);
-        service.navigateToPokemonPage('mew');
-        await vi.waitFor(() => expect(router.url).toBe('/mew'));
-        service.navigateToNotFound();
-        await vi.waitFor(() => expect(router.url).toBe('/missingno'));
-        service.navigateToLandingPage();
-        await vi.waitFor(() => expect(router.url).toBe('/'));
+    it('puts the not found page, with the name, in the place of the failed address', async () => {
+        await router.navigateByUrl('/pikachoo');
+        service.navigateToNotFound('pikachoo');
+        await urlIs('/missingno');
+        expect(service.getNotFoundPokemonName()).toBe('pikachoo');
+
+        TestBed.inject(Location).back();
+        await urlIs('/start');
+        expect(service.getNotFoundPokemonName()).toBeNull();
+    });
+
+    it('knows no name when the not found page was opened directly', async () => {
+        await router.navigateByUrl('/missingno');
+        expect(service.getNotFoundPokemonName()).toBeNull();
     });
 });

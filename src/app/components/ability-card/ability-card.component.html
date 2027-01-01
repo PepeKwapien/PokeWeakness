@@ -1,0 +1,26 @@
+<article class="card ability" #card tabindex="-1">
+    <h3 class="name">{{ ability().name }}</h3>
+    @if (hasEffect()) {
+        <p class="effect">
+            @for (part of parts(); track $index) {
+                @if (part.colors) {
+                    <strong class="type" [style.background-color]="part.colors.background" [style.color]="part.colors.text">{{
+                        part.text
+                    }}</strong>
+                } @else {
+                    <ng-container>{{ part.text }}</ng-container>
+                }
+            }
+            @if (isLong() && !isOpen()) {
+                <ng-container> …</ng-container>
+            }
+        </p>
+        @if (isLong()) {
+            <button type="button" class="toggle" [attr.aria-expanded]="isOpen()" (click)="isOpen.set(!isOpen())">
+                {{ isOpen() ? 'Show less' : 'Show more' }}<span class="visually-hidden"> about {{ ability().name }}</span>
+            </button>
+        }
+    } @else {
+        <p class="empty">No description available</p>
+    }
+</article>

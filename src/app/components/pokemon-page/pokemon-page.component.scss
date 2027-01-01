@@ -1,22 +1,48 @@
-.type-box-pokemon-image {
-    width: 50%;
-    max-width: 10rem;
+@use '../../../styles/variables' as *;
+
+.sections {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    max-width: $page-width;
+    margin: 0 auto;
+    padding: 22px 16px 32px;
 }
 
-.type-box-types-container {
-    app-type-box + app-type-box {
-        margin-left: 1em;
+.rest {
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+}
+
+// On a phone everything is one column, with the stats at the end
+.side {
+    display: contents;
+}
+
+.last {
+    order: 1;
+}
+
+@media (min-width: $wide) {
+    // The second row takes what is left, so a long right column leaves no gap between the left sections
+    .sections {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        grid-template-rows: auto 1fr;
+        gap: 32px 36px;
+        padding: 32px 32px 48px;
     }
-}
 
-.type-box-pokemon-name {
-    font-size: 1.65rem;
-}
+    .side {
+        display: flex;
+        flex-direction: column;
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        gap: 32px;
+    }
 
-.pokemon-page-header {
-    width: 100%;
-}
-
-:host ::ng-deep app-expansion-panel + app-expansion-panel > mat-expansion-panel {
-    margin-top: 16px;
+    .rest {
+        gap: 32px;
+    }
 }

@@ -1,0 +1,28 @@
+<section class="section">
+    <div class="section-heading">
+        <h2>Attack with</h2>
+        @if (tiles().length > 0) {
+            <span class="section-hint">Super effective</span>
+        }
+    </div>
+    @if (tiles().length > 0) {
+        <ul class="tiles">
+            @for (tile of tiles(); track tile.name) {
+                <li class="tile" [style.background-color]="tile.colors.background" [style.color]="tile.colors.text">
+                    <span class="backdrop" [style.color]="tile.colors.decoration">
+                        <app-type-icon [typeName]="tile.name"></app-type-icon>
+                    </span>
+                    <span class="multiplier">x{{ tile.multiplier }}</span>
+                    <span class="name">{{ tile.name }}</span>
+                    @if (tile.abilities.length > 0) {
+                        <button type="button" class="flag" (click)="abilityChosen.emit(tile.abilities[0])">
+                            See {{ tile.abilities.join(' and ') }} first
+                        </button>
+                    }
+                </li>
+            }
+        </ul>
+    } @else {
+        <p class="empty">No type does extra damage</p>
+    }
+</section>

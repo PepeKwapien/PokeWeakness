@@ -1,0 +1,37 @@
+@use '../../../styles/variables' as *;
+
+.ability:focus {
+    outline: 3px solid $focus;
+    outline-offset: 2px;
+}
+
+.name {
+    font-family: $heading-font;
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.effect {
+    margin: 4px 0 0;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.type {
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-weight: 700;
+}
+
+.toggle {
+    min-height: 44px;
+    margin: 0 0 -12px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: $link;
+    font: 600 16px $text-font;
+    text-decoration: underline;
+    cursor: pointer;
+}

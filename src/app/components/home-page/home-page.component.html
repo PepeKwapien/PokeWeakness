@@ -1,0 +1,22 @@
+<main class="home">
+    <div class="hero">
+        <div class="hero-background"><app-pokeball class="hero-pokeball"></app-pokeball></div>
+        <div class="hero-content">
+            <h1><img class="logo" src="assets/images/logo.png" alt="PokeWeakness" /></h1>
+            <p class="tagline">The one and only place for all Pokemon beginners to <s>catch</s> beat them all!</p>
+            <div class="search">
+                <p class="question">Who are you fighting?</p>
+                <app-search-form></app-search-form>
+            </div>
+        </div>
+    </div>
+    <div class="teaser">
+        <p class="teaser-text">
+            Fifteen years in and still not sure what works on
+            <a [routerLink]="['/', featuredPokemonName]">{{ featuredPokemonName }}</a>?
+        </p>
+        <div class="platform">
+            <app-pokemon-image [standing]="true" [image]="featuredImage()"></app-pokemon-image>
+        </div>
+    </div>
+</main>

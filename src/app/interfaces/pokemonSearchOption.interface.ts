@@ -1,5 +1,5 @@
 export interface PokemonSearchOption {
     name: string;
-    image: string;
-    number: number;
+    image: string | null;
+    number: number | null;
 }

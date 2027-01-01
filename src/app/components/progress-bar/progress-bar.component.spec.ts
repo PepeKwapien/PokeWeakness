@@ -3,32 +3,30 @@ import { TestBed } from '@angular/core/testing';
 import { ProgressBarComponent } from './progress-bar.component';
 
 describe('ProgressBarComponent', () => {
-    const create = (value: number) => {
+    const show = async (value: number) => {
         const fixture = TestBed.createComponent(ProgressBarComponent);
         fixture.componentRef.setInput('value', value);
-        fixture.componentRef.setInput('max', 100);
-        return fixture;
+        await fixture.whenStable();
+        return fixture.nativeElement.querySelector('.bar') as HTMLElement;
     };
 
     it.each([
-        [34, 'weak'],
-        [35, 'average'],
-        [69, 'average'],
-        [70, 'strong'],
-        [89, 'strong'],
-        [90, 'epic']
-    ])('marks %i%% as %s', async (value, expected) => {
-        const fixture = create(value);
-        await fixture.whenStable();
-        const bar = fixture.nativeElement.querySelector('.bar') as HTMLElement;
+        [0, 'weak'],
+        [41, 'weak'],
+        [42, 'average'],
+        [83, 'average'],
+        [84, 'strong'],
+        [107, 'strong'],
+        [108, 'epic']
+    ])('shows a stat of %i as %s', async (value, expected) => {
+        const bar = await show(value);
         expect(bar.className).toBe(`bar ${expected}`);
-        expect(bar.style.width).toBe(`${value}%`);
+        expect(parseFloat(bar.style.width)).toBeCloseTo((value / 120) * 100);
     });
 
-    it('never fills more than the whole bar, but shows the real value', async () => {
-        const fixture = create(255);
-        await fixture.whenStable();
-        expect(fixture.componentInstance.fillPercentage()).toBe(100);
-        expect(fixture.nativeElement.textContent.trim()).toBe('255');
+    it.each([120, 255])('fills the whole bar, and no more, for %i', async (value) => {
+        const bar = await show(value);
+        expect(bar.style.width).toBe('100%');
+        expect(bar.className).toBe('bar epic');
     });
 });

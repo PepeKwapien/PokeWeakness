@@ -1,27 +1,29 @@
-<div class="max-inner-width">
-    @if (pokemonService.pokemonGeneralInformationSubject$ | async; as pokemon) {
-        <div class="divided">
-            <div class="flex-space-around-row flex-children-fill pokemon-page-header">
-                <img [src]="pokemon.image" [alt]="'Image of ' + pokemon.name" class="type-box-pokemon-image" />
-                <div class="flex-center-column">
-                    <h2 class="type-box-pokemon-name text-shadow">{{ pokemon.name }}</h2>
-                    <div class="flex-space-around-row type-box-types-container">
-                        <app-type-box [primaryType]="pokemon.primaryType" [secondaryType]="pokemon.secondaryType"></app-type-box>
-                    </div>
+@if (pokemonService.pokemonState$ | async; as state) {
+    @switch (state.status) {
+        @case ('loading') {
+            <app-loading-screen [pokemonName]="state.name"></app-loading-screen>
+        }
+        @case ('failed') {
+            <app-error-screen [pokemonName]="state.name" (retry)="pokemonService.load(state.name)"></app-error-screen>
+        }
+        @case ('loaded') {
+            <app-pokemon-header [pokemon]="state.pokemon"></app-pokemon-header>
+            <main class="sections">
+                <app-attack-section
+                    [relations]="state.pokemon.defensiveRelations"
+                    [abilities]="state.pokemon.abilities"
+                    (abilityChosen)="showAbility($event)"></app-attack-section>
+                <div class="side">
+                    <app-ability-section
+                        [abilities]="state.pokemon.abilities"
+                        [relations]="state.pokemon.defensiveRelations"></app-ability-section>
+                    <app-stats-section class="last" [pokemon]="state.pokemon"></app-stats-section>
                 </div>
-            </div>
-        </div>
-        <app-expansion-panel [title]="effectivenessTitle" [description]="effectivenessDescription">
-            <app-type-effectiveness-table
-                [pokemonDefensiveCharacteristics]="pokemon.defensiveRelations"></app-type-effectiveness-table>
-        </app-expansion-panel>
-        <app-expansion-panel [title]="abilityTitle" [description]="abilityDescription">
-            <app-ability-table [dataSource]="pokemon.abilities"></app-ability-table>
-        </app-expansion-panel>
-        <app-expansion-panel [title]="statTitle" [description]="statDescription">
-            <app-stats-table [pokemonGeneralInformation]="pokemon"></app-stats-table>
-        </app-expansion-panel>
-    } @else {
-        <app-spinner></app-spinner>
+                <div class="rest">
+                    <app-avoid-section [relations]="state.pokemon.defensiveRelations"></app-avoid-section>
+                    <app-neutral-section [types]="state.pokemon.defensiveRelations.neutral"></app-neutral-section>
+                </div>
+            </main>
+        }
     }
-</div>
+}

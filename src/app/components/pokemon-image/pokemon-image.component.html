@@ -1,0 +1,18 @@
+@if (shownImage(); as image) {
+    <img
+        class="sprite"
+        [class.waiting]="!isReady()"
+        [attr.crossorigin]="standing() ? 'anonymous' : null"
+        [src]="image"
+        [alt]="alt()"
+        (load)="onLoad($event)"
+        (error)="onError()" />
+}
+@if (!shownImage()) {
+    <app-pokeball
+        class="missing"
+        [attr.role]="alt() ? 'img' : null"
+        [attr.aria-label]="alt() ? 'No image available' : null"></app-pokeball>
+} @else if (!isReady()) {
+    <app-pokeball class="missing"></app-pokeball>
+}

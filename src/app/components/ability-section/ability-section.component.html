@@ -1,0 +1,11 @@
+<section class="section">
+    <div class="section-heading">
+        <h2>Check its {{ abilities().length === 1 ? 'ability' : 'abilities' }} first</h2>
+    </div>
+    <p class="note">The numbers here don’t count abilities.</p>
+    @for (ability of abilities(); track ability.name) {
+        <app-ability-card [ability]="ability" [types]="types()"></app-ability-card>
+    } @empty {
+        <p class="empty">Abilities unknown</p>
+    }
+</section>

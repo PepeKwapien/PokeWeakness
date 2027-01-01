@@ -1,0 +1,40 @@
+@use '../../../styles/variables' as *;
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 32px;
+    padding: 0 11px 0 4px;
+    border: 1px solid $line;
+    border-radius: 6px;
+    background: white;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.icon {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    background: var(--type-color);
+    color: var(--type-text);
+}
+
+.filled {
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px 0 8px;
+    border: none;
+    border-radius: 5px;
+    background: var(--type-color);
+    color: var(--type-text);
+    font-family: $heading-font;
+
+    .icon {
+        width: auto;
+        height: auto;
+    }
+}

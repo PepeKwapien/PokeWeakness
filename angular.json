@@ -99,5 +99,8 @@
         "@schematics/angular:service": {
             "type": "service"
         }
+    },
+    "cli": {
+      "analytics": false
     }
 }

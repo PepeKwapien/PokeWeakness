@@ -6,29 +6,35 @@ What exists and how it behaves, and the index of contracts. Update it in every c
 
 | # | Contract | Status | Depends on |
 | --- | --- | --- | --- |
-| | *none yet* | | |
+| 001 | [Renew the UI](contracts/001-renew-ui/contract.md) | done | nothing |
 
 ## Done
 
-### Search
-- Suggestions while typing, 300 ms after the last key: number, name and image. The matching rules are the API's (contains the text, or a similar spelling).
-- A spinner in the field while a request runs. No match: "No Pokemon with similar name". A failed request: one option "There was an error" with Missingno; typing again retries.
-- Clicking a suggestion opens the page of that Pokemon. Typing a name without choosing one doesn't.
+### Home (`/`)
+- Logo, tagline, search, and a line about Spiritomb with a link to its page. Its image comes from the API; until it is loaded, and when it can't be, a Pokeball stands in its place, so nothing moves.
+- Always starts with an empty search.
+
+### Search (home, and the bar on top of every other screen)
+- Suggestions while typing, 300 ms after the last key: image, name and number. The matching rules are the API's (contains the text, or a similar spelling).
+- The list shows four and a half rows and scrolls; nothing is left out, and the order is the API's. It opens below the field, or above it on a screen without enough room below (home on a low window).
+- A small Pokeball in the field while a request runs. No match, or a failed request: a message that can't be chosen. After a failure, typing again searches again, also for the same text.
+- Choosing a suggestion by click, touch or keyboard opens its page. Typing a name without choosing one doesn't.
+- The logo in the bar leads home.
 
 ### Pokemon page (`/:pokemon`)
 - Opens from a suggestion or straight from the URL, so it can be shared and bookmarked. The name is also put in the search field.
-- Header: image, name, type box colored with both types.
-- Three panels, closed at first:
-  - **Effectiveness:** the types grouped by the damage they do to it: x4, x2, x1, x0.5, x0.25, x0. An empty group shows "-". Abilities aren't taken into account.
-  - **Abilities:** name and effect. Names of types in the effect are colored and underlined.
-  - **Stats:** the six base stats as bars. 120 or more is a full bar; its color changes at 35%, 70% and 90%.
-- A spinner while loading.
+- **Header:** image, number, name and types, in the colors of its types. A small Pokemon is moved down, so that it stands on the shadow.
+- **Attack with:** a tile for each x4 and x2 type, x4 first. "See <ability> first" on a tile when the text of an ability contains the name of that type as a whole word; it leads to the ability. This is **not** a statement that the ability changes the damage, and no flag doesn't mean that none does.
+- **Abilities:** name and effect, with the note that the numbers don't count abilities. Names of types are highlighted, whole words only. An effect of more than 240 characters shows its first sentences and "Show more"; everything up to the last name of a type is always visible.
+- **Avoid:** x0, x0.25 and x0.5, "None" for an empty group. **x1:** closed, with the number of types.
+- **Base stats:** six numbers with bars. 120 or more is a full bar; its color changes at 35%, 70% and 90%.
+- On a phone the order is: header, attack, abilities, avoid, x1, stats. From 900 px abilities and stats stand on the right.
+- Missing data: a Pokeball for a missing or broken image, no number, "Abilities unknown", "No description available", "No type does extra damage".
+- Loading screen while it loads. Any failure but a 404: error screen with "Try again", and the address stays.
 
 ### Not found page (`/missingno`)
-- Shown when loading a Pokemon fails for any reason (K4), with the name from the search field.
-
-### Landing page (`/`)
-- Large logo and tagline, animated away when a Pokemon is opened. Elsewhere a small logo leads back and clears the search and the selected Pokemon.
+- Shown only when the API answers 404. Names the Pokemon, also after a reload; opened directly it has no name.
+- It replaces the failed address in the history, so Back leads to the screen before it.
 
 ## Not there yet
 

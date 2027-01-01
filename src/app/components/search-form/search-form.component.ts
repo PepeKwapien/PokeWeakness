@@ -1,35 +1,27 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, OnDestroy, inject } from '@angular/core';
-import { FormControl } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { Component, inject } from '@angular/core';
 import { SearchInputComponent } from 'src/app/components/search-input/search-input.component';
 import { PokemonService } from 'src/app/services/pokemon/pokemon.service';
+import { RoutingService } from 'src/app/services/routing/routing.service';
 import { SearchService } from 'src/app/services/search/search.service';
 
 @Component({
     selector: 'app-search-form',
     imports: [AsyncPipe, SearchInputComponent],
-    templateUrl: './search-form.component.html',
-    styleUrl: './search-form.component.scss'
+    templateUrl: './search-form.component.html'
 })
-export class SearchFormComponent implements OnDestroy {
+export class SearchFormComponent {
     public readonly searchService = inject(SearchService);
-    public readonly pokemonService = inject(PokemonService);
+    private readonly pokemonService = inject(PokemonService);
+    private readonly routingService = inject(RoutingService);
 
-    private _subscription: Subscription = this.searchService.pokemonFormControl.valueChanges.subscribe(() =>
-        this.searchService.createSearchPhraseSubscription()
-    );
-
-    ngOnDestroy(): void {
-        this._subscription.unsubscribe();
-    }
-
-    public get againstFormControl(): FormControl {
-        return this.searchService.pokemonFormControl;
-    }
-
-    public notifyWithPokemonName(name: string) {
-        this.pokemonService.pokemonNameSubject$.next(name);
-        this.pokemonService.createPokemonGeneralSubscription();
+    public openPokemon(name: string) {
+        this.searchService.setPhrase(name);
+        if (this.pokemonService.hasFailed(name)) {
+            // Its address is already open, so navigating to it would do nothing
+            this.pokemonService.load(name);
+        } else {
+            this.routingService.navigateToPokemonPage(name);
+        }
     }
 }

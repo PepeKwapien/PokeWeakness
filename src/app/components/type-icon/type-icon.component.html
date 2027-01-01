@@ -1,0 +1,10 @@
+@if (icon(); as icon) {
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+        @if (icon.outlined) {
+            <path class="outlined" [attr.d]="icon.outlined" />
+        }
+        @if (icon.filled) {
+            <path class="filled" [attr.d]="icon.filled" />
+        }
+    </svg>
+}

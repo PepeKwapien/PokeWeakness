@@ -1,11 +1,17 @@
-$margin: 12px;
-$shadow-color: rgba(0, 0, 0, 0.2); // Shadow color
-$shadow-offset-x: 0px; // Horizontal offset
-$shadow-offset-y: 4px; // Vertical offset
-$shadow-blur: 8px; // Blur radius
-$shadow-spread: 0px; // Spread radius
+$navy: #152b5c;
+$yellow: #ffcb05;
+$text: #14213d;
+$muted-text: #4a5876;
+$background: #edf2fa;
+$line: #cbd6e8;
+$muted-line: #8c9bb8;
+$rail: #dfe7f3;
+$highlight: #fff3bf;
+$link: #2b5aa8;
+$focus: #2b5aa8;
 
-$text-shadow-color: rgba(0, 0, 0, 0.5); // Text shadow color
-$text-shadow-offset-x: 1px; // Horizontal offset
-$text-shadow-offset-y: 1px; // Vertical offset
-$text-shadow-blur: 2px; // Blur radius
+$heading-font: Kanit, 'Trebuchet MS', sans-serif;
+$text-font: Figtree, 'Helvetica Neue', Arial, sans-serif;
+
+$page-width: 1200px;
+$wide: 900px; // From here on there is room for two columns

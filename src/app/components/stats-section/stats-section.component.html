@@ -1,0 +1,12 @@
+<section class="section">
+    <div class="section-heading">
+        <h2>Base stats</h2>
+    </div>
+    <dl class="card stats">
+        @for (stat of stats(); track stat.name) {
+            <dt>{{ stat.name }}</dt>
+            <dd class="value">{{ stat.value }}</dd>
+            <dd aria-hidden="true"><app-progress-bar [value]="stat.value"></app-progress-bar></dd>
+        }
+    </dl>
+</section>

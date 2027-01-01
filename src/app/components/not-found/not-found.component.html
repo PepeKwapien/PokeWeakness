@@ -1,5 +1,5 @@
-<div class="divided">
-    <img src="assets/images/missingno.webp" alt="Image of missingno" />
-    <h2 class="text-shadow">Pokemon {{ notFounPokemonName }} not found</h2>
-</div>
-
+<main class="message-screen">
+    <img src="assets/images/missingno.webp" alt="Missingno" />
+    <h1>{{ pokemonName ? 'No Pokemon called ' + pokemonName : 'No such Pokemon' }}</h1>
+    <p>Check the spelling, or type part of the name and pick from the list.</p>
+</main>

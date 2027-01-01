@@ -1,0 +1,92 @@
+@use '../../../styles/variables' as *;
+
+$cut-corner: 18px;
+
+.tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tile {
+    position: relative;
+    display: flex;
+    flex: 1 1 150px;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 104px;
+    padding: 14px;
+    border-radius: 8px;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - $cut-corner), calc(100% - $cut-corner) 100%, 0 100%);
+    overflow: hidden;
+    font-family: $heading-font;
+}
+
+.backdrop {
+    --type-icon-size: 100px;
+    position: absolute;
+    right: -10px;
+    top: -8px;
+    opacity: 0.22;
+}
+
+.multiplier,
+.name,
+.flag {
+    position: relative;
+}
+
+.multiplier {
+    font-size: 38px;
+    font-style: italic;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.name {
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.flag {
+    align-self: flex-start;
+    min-height: 32px;
+    margin-top: 6px;
+    padding: 5px 9px;
+    border: none;
+    border-radius: 5px;
+    background: white;
+    color: $text;
+    font: 700 14px/1.2 $text-font;
+    text-align: left;
+    cursor: pointer;
+
+    // Inside: the tile cuts off what is outside of it
+    &:focus-visible {
+        outline-offset: -4px;
+    }
+}
+
+@media (min-width: $wide) {
+    .tile {
+        flex-basis: 260px;
+        min-height: 132px;
+        padding: 20px;
+    }
+
+    .backdrop {
+        --type-icon-size: 132px;
+    }
+
+    .multiplier {
+        font-size: 48px;
+    }
+
+    .name {
+        font-size: 26px;
+    }
+}

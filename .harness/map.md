@@ -15,31 +15,33 @@ Files are grouped by kind, not by feature.
 
 | Folder | Holds |
 | --- | --- |
-| `components/` | All components, pages included, one folder each |
+| `components/` | All components, pages included, one folder each. The page of a Pokemon is made of `*-section` components |
 | `services/` | `PokemonService`, `SearchService`, `RoutingService` |
-| `interfaces/` | API responses and view models |
-| `constants/` | Type names with colors, table columns |
-| `directives/`, `enums/`, `helpers/` | Type highlighting; stat names; small functions and types |
+| `interfaces/` | API responses, and the states of the page and the search |
+| `constants/` | Type icons, the Pokemon on the home screen |
+| `enums/`, `helpers/` | Stat names; small functions: finding type names in a text, shortening an effect, readable colors, measuring the empty part below a sprite |
+| `testing/` | Example answers of the API, for tests only |
 
 `app.config.ts` holds the app-wide providers, `app.routes.ts` the routes.
 
-Global styles: `src/styles.scss`, with variables, mixins and utility classes in `src/styles/`.
+Global styles: `src/styles.scss`, with variables, mixins, shared classes and the list of suggestions in `src/styles/`.
 
 ## Routes
 
 | Path | Shows |
 | --- | --- |
-| `/` | Landing page: logo and search |
-| `/missingno` | Not found page (lazy) |
-| `/:pokemon` | Page of one Pokemon, by name (lazy) |
+| `/` | Home: `HomePageComponent` |
+| `/missingno` | Not found page |
+| `/:pokemon` | Page of one Pokemon, by name |
 
-`LandingPageComponent` is always on screen, above the router outlet: it holds the search and shrinks to a small logo outside `/`.
+All are lazy. All but home are children of `MainLayoutComponent`, the bar with the logo and the search.
 
 ## Data flow
 
-- **Search:** `SearchInput` → `SearchService.pokemonFormControl` → trim, 300 ms debounce, skip repeated and empty → `GET search` → `searchedPokemonSubject` → autocomplete options.
-- **Selection:** a clicked option, or the `:pokemon` in the URL → `PokemonService.pokemonNameSubject$` → clears the old data, navigates to `/<name>` → `GET general` → `pokemonGeneralInformationSubject$` → `PokemonPage`. While it is `undefined`, the page shows the spinner.
-- An error ends an RxJS stream. `createPokemonGeneralSubscription` and `createSearchPhraseSubscription` start it again; callers must do that after an error (see K3 in [quality.md](quality.md#known-issues)).
+- **Search:** `SearchInput` → `SearchService.pokemonFormControl` → trim, 300 ms debounce, skip repeated → `GET search` → `searchState$` → options of the autocomplete. `setPhrase` puts a text in the field without searching.
+- **Selection:** a chosen option only navigates to `/<name>`. **The address decides what is loaded:** `PokemonPage` reads `:pokemon` → `PokemonService.load` → `GET general` → `pokemonState$` (loading, loaded or failed) → the page. Leaving the page clears the state and cancels the request.
+- **Failures:** caught inside `switchMap`, so the streams never end. A 404 goes to `/missingno` in place of the failed address, with the name in the state of the history entry; anything else is the state "failed".
+- **Home** asks for the featured Pokemon with `getPokemonGeneralInformation`, outside of that state.
 
 ## The API
 

@@ -8,8 +8,8 @@ Run from the repository root with the Bash tool, after `npm ci` when `node_modul
 
 | Gate | Command | Passes when |
 | --- | --- | --- |
-| Build | `npm run build 2>&1 \| grep -iE "rror\|warning\|Initial total"` | no errors, and only the known warning: initial bundle over 500 kB (baseline: 636 kB; 1 MB is an error) |
-| Tests | `npx ng test --watch=false 2>&1 \| grep -E "×\|FAIL\|rror\|Tests"` | `Tests n passed`, no failures and no unhandled errors (baseline: 45) |
+| Build | `npm run build 2>&1 \| grep -iE "rror\|warning\|Initial total"` | no errors and no warnings (baseline: initial bundle 386 kB; over 500 kB is a warning, 1 MB an error) |
+| Tests | `npx ng test --watch=false 2>&1 \| grep -E "×\|FAIL\|rror\|Tests"` | `Tests n passed`, no failures and no unhandled errors (baseline: 169) |
 | Formatting | `npx prettier --end-of-line auto --check <files you added or changed>` | "All matched files use Prettier code style!" |
 | Docker build | `npm run docker 2>&1 \| grep -iE "rror\|warning\|Initial total"` | only when environments, `angular.json`, packages or Docker files changed: no errors |
 
@@ -18,7 +18,7 @@ Run from the repository root with the Bash tool, after `npm ci` when `node_modul
 - When a change alters a baseline, update this file in the same change.
 - When a change is visible, also look at it in the browser if you can ([map.md](map.md#running)), at desktop width and at 360 px. Say what was not seen.
 
-Baselines measured on 2026-12-31 after the upgrade to Angular 22, with Node 26.
+Baselines measured on 2027-01-01 after contract 001, with Node 26.
 
 ## Definition of done
 
@@ -57,11 +57,7 @@ Not caused by new work. A contract may fix one when it touches that area; then r
 
 | # | Area | Issue |
 | --- | --- | --- |
-| K2 | Abilities | Type names are highlighted inside other words and lose their capital letter: "Notice", "price" and "background" are marked as ice and ground. It needs whole words only. |
-| K3 | Services | After a failed request `PokemonService`'s stream has ended, and only choosing a suggestion restarts it. Opening a Pokemon by URL within the app, such as Back from the not found page, sends no request and shows the spinner forever. |
-| K4 | Not found | Every error (500, API not running) is shown as "Pokemon … not found". Opening `/missingno` directly shows no name. |
-| K5 | Services | Names go into the URL unencoded: a search for `a/b?c#d` asks for a different path. |
 | K6 | Environment | `environment.prod.ts` points to `pokemonapipepe.azurewebsites.net`, which no longer exists (no DNS entry on 2026-12-31). `npm run build` therefore makes an app without data; the Docker image isn't affected. |
-| K7 | Interfaces | `PokemonTypeCharacteristics` has `NoTo`, `HalfFrom`, …, but the API sends `noTo`, `halfFrom`, …: they are always undefined. Nothing reads them yet; the recommendations might. `image` and the `number` of a search result can be null, the interfaces say they can't. |
-| K8 | Effectiveness | Abilities aren't considered: Pokemon with Levitate show Ground as effective, and nothing on that panel points to the abilities. This is the trap the project wants to warn about ([project.md](project.md#plans)). |
+| K7 | Interfaces | `PokemonTypeCharacteristics` has `NoTo`, `HalfFrom`, …, but the API sends `noTo`, `halfFrom`, …: they are always undefined. Nothing reads them yet; the recommendations might. |
+| K8 | Effectiveness | Abilities aren't considered: Pokemon with Levitate show Ground as effective. The page says so, and points to an ability whose text names the type, but can't tell whether it changes the damage. Abilities that name no type (Filter, Solid Rock) get no hint. This is the trap the project wants to warn about ([project.md](project.md#plans)). |
 | K10 | Tooling | No linter and no pipeline. Gates run locally only. |

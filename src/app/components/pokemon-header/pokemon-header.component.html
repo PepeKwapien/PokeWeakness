@@ -1,0 +1,25 @@
+<div class="header" [style.background-color]="types()[0].color">
+    @if (types()[1]; as secondType) {
+        <div class="second-color" [style.background-color]="secondType.color"></div>
+    }
+    <app-pokeball class="backdrop"></app-pokeball>
+    <div class="content">
+        <div class="plate">
+            @if (pokemon().number !== null) {
+                <div class="number">#{{ pokemon().number }}</div>
+            }
+            <h1 class="name">{{ pokemon().name }}</h1>
+            <div class="types">
+                @for (type of types(); track type.name) {
+                    <app-type-badge [type]="type" [filled]="true"></app-type-badge>
+                }
+            </div>
+        </div>
+        <div class="platform">
+            <app-pokemon-image
+                [standing]="true"
+                [image]="pokemon().image"
+                [alt]="'Image of ' + pokemon().name"></app-pokemon-image>
+        </div>
+    </div>
+</div>

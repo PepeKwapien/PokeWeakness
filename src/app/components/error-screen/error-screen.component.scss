@@ -1,0 +1,17 @@
+@use '../../../styles/variables' as *;
+
+.faded {
+    color: $muted-line;
+}
+
+.retry {
+    height: 52px;
+    padding: 0 26px;
+    border: 2px solid $text;
+    border-radius: 8px;
+    background: $yellow;
+    box-shadow: 4px 4px 0 $text;
+    color: $text;
+    font: 600 19px $heading-font;
+    cursor: pointer;
+}

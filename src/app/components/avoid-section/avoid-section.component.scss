@@ -1,0 +1,38 @@
+@use '../../../styles/variables' as *;
+
+.group {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.multiplier {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 58px;
+    height: 32px;
+    border-radius: 6px;
+    font-family: $heading-font;
+    font-size: 17px;
+    font-style: italic;
+    font-weight: 700;
+}
+
+.none {
+    background: $text;
+    color: white;
+}
+
+.quarter {
+    background: #3f5480;
+    color: white;
+}
+
+.half {
+    background: #d5dfef;
+}
+
+.empty {
+    line-height: 32px;
+}

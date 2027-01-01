@@ -1,0 +1,10 @@
+<details>
+    <summary>Normal damage, x1: {{ types().length }} {{ types().length === 1 ? 'type' : 'types' }}</summary>
+    <div class="badges">
+        @for (type of types(); track type.name) {
+            <app-type-badge [type]="type"></app-type-badge>
+        } @empty {
+            <span class="empty">None</span>
+        }
+    </div>
+</details>

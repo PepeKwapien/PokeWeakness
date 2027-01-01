@@ -1,0 +1,35 @@
+@use '../../../styles/variables' as *;
+
+.bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 16px;
+    background: $navy;
+    --focus-color: #{$yellow};
+}
+
+.logo {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: 48px;
+    height: 48px;
+
+    img {
+        display: block;
+        width: 50px;
+    }
+}
+
+.search {
+    flex: 1 1 200px;
+    min-width: 0;
+    max-width: 520px;
+}
+
+@media (min-width: $wide) {
+    .bar {
+        padding: 10px 32px;
+    }
+}

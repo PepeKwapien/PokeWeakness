@@ -1,0 +1,81 @@
+@use './variables' as *;
+
+$row-height: 56px;
+$visible-rows: 4.5; // Half a row shows that the list goes on
+
+// The list of suggestions. Material opens it in an overlay, out of reach of the styles of SearchInputComponent
+
+.search-list.mat-mdc-autocomplete-panel {
+    --mat-option-label-text-color: #{$text};
+    --mat-option-label-text-font: #{$text-font};
+    --mat-option-label-text-size: 18px;
+    --mat-option-label-text-tracking: normal;
+    --mat-option-label-text-weight: 600;
+    --mat-option-selected-state-label-text-color: #{$text};
+    --mat-option-hover-state-layer-color: #{$highlight};
+    --mat-option-focus-state-layer-color: #{$highlight};
+    --mat-option-selected-state-layer-color: #{$highlight};
+    // Less than half of the screen without the field, so there is always room for it below or above the field.
+    // Material would let it stick out of the screen
+    max-height: min(#{$row-height * $visible-rows}, 50dvh - 36px);
+    padding: 0;
+    border: 1px solid $line;
+    background: white;
+}
+
+.search-list .mat-mdc-option {
+    min-height: $row-height;
+    padding: 0 16px 0 8px;
+    border-bottom: 1px solid $line;
+
+    .mdc-list-item__primary-text {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        margin: 0;
+    }
+}
+
+.search-list .search-list-message {
+    --mat-option-label-text-size: 16px;
+    --mat-option-label-text-weight: 500;
+    --mat-option-hover-state-layer-color: white;
+    --mat-option-focus-state-layer-color: white;
+    padding: 0 16px;
+
+    // Material fades disabled options too much to read them
+    &.mdc-list-item--disabled .mdc-list-item__primary-text {
+        opacity: 1;
+    }
+}
+
+.search-list-image {
+    flex: none;
+    width: $row-height;
+    height: $row-height;
+}
+
+.search-list-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.search-list-number {
+    color: $muted-text;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+// On a phone the list is as wide as the screen, not as the field
+@media (max-width: 599px) {
+    .cdk-overlay-pane:has(> .search-list) {
+        left: 0 !important;
+        width: 100% !important;
+    }
+
+    .search-list.mat-mdc-autocomplete-panel {
+        border-radius: 0;
+    }
+}

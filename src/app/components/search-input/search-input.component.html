@@ -1,22 +1,37 @@
-<mat-form-field class="example-full-width">
-    <mat-label>{{ label() }}</mat-label>
-    <div class="form-with-spinner">
-        <input matInput placeholder="Ex. Charizard" [formControl]="inputControl()" [matAutocomplete]="auto" />
-        @if (formLoading()) {
-            <app-spinner></app-spinner>
-        }
-    </div>
-</mat-form-field>
+<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+    <circle cx="10.5" cy="10.5" r="6.5" />
+    <path d="m16 16 5 5" />
+</svg>
+<input
+    type="search"
+    aria-label="Search a Pokemon"
+    placeholder="Ex. Charizard"
+    autocapitalize="off"
+    spellcheck="false"
+    [formControl]="inputControl()"
+    [matAutocomplete]="auto" />
+@if (searchState().searching) {
+    <app-pokeball class="searching wobble" role="status" aria-label="Searching"></app-pokeball>
+}
 
-<mat-autocomplete #auto="matAutocomplete">
-    @for (option of searchOptions(); track option.name) {
-        <mat-option [value]="option.name" class="option" (click)="pokemonName.emit(option.name)">
-            <span class="number">#{{ option.number }}</span
-            ><span class="name">{{ option.name }}</span>
-            <img [src]="option.image" [alt]="'Image of ' + option.name" class="image" />
+<mat-autocomplete
+    #auto="matAutocomplete"
+    class="search-list"
+    aria-label="Suggestions"
+    [hideSingleSelectionIndicator]="true"
+    (optionSelected)="pokemonName.emit($event.option.value)">
+    @for (option of searchState().options; track option.name) {
+        <mat-option [value]="option.name">
+            <app-pokemon-image class="search-list-image" [image]="option.image"></app-pokemon-image>
+            <span class="search-list-name">{{ option.name }}</span>
+            @if (option.number !== null) {
+                <span class="search-list-number">#{{ option.number }}</span>
+            }
         </mat-option>
     }
-    @if (searchOptions()?.length === 0) {
-        <mat-option value="" (click)="searchOptions.set(null)">No Pokemon with similar name</mat-option>
+    @if (searchState().failed) {
+        <mat-option class="search-list-message" disabled>There was an error. Type again to retry.</mat-option>
+    } @else if (searchState().options?.length === 0) {
+        <mat-option class="search-list-message" disabled>No Pokemon with similar name</mat-option>
     }
 </mat-autocomplete>

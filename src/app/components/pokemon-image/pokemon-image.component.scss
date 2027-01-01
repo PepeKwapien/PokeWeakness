@@ -1,0 +1,27 @@
+@use '../../../styles/variables' as *;
+
+:host {
+    display: grid;
+    place-items: center;
+
+    // The Pokeball waits in the place of the image
+    & > * {
+        grid-area: 1 / 1;
+    }
+}
+
+.sprite {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+
+    &.waiting {
+        visibility: hidden;
+    }
+}
+
+.missing {
+    width: 55%;
+    color: var(--missing-image-color, #{$muted-line});
+}

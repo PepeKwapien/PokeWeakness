@@ -1,0 +1,127 @@
+@use '../../../styles/variables' as *;
+@use '../../../styles/mixins' as *;
+
+.home {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+}
+
+.hero {
+    position: relative;
+    margin-bottom: -60px;
+    padding: clamp(48px, 16dvh, 130px) 24px 130px;
+}
+
+.hero-background {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: $navy;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 95px), 0 100%);
+}
+
+.hero-pokeball {
+    position: absolute;
+    left: -150px;
+    top: -130px;
+    width: 520px;
+    color: #1f3b78;
+}
+
+.hero-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    max-width: 520px;
+    margin: 0 auto;
+    color: white;
+    --focus-color: #{$yellow};
+}
+
+.logo {
+    display: block;
+    width: 100%;
+}
+
+.tagline {
+    max-width: 34ch;
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.search {
+    --search-height: 56px;
+    --search-shadow: 4px 4px 0 #{$yellow};
+}
+
+.question {
+    @include heading(24px);
+    margin-bottom: 10px;
+}
+
+// Reaches into the empty corner under the diagonal
+.teaser {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-top: auto;
+    padding: 0 0 20px 24px;
+}
+
+.teaser-text {
+    flex: 1;
+    font-size: 17px;
+
+    a {
+        font-weight: 700;
+    }
+}
+
+.platform {
+    @include platform(192px, $line);
+}
+
+@media (min-width: $wide) {
+    .home {
+        flex-direction: row;
+    }
+
+    .hero {
+        display: flex;
+        align-items: center;
+        width: 60%;
+        margin: 0;
+        padding: 48px 160px 48px 48px;
+    }
+
+    .hero-background {
+        clip-path: polygon(0 0, 100% 0, calc(100% - 120px) 100%, 0 100%);
+    }
+
+    .hero-content {
+        width: 100%;
+        margin: 0 0 0 auto;
+    }
+
+    .teaser {
+        flex: 1;
+        flex-direction: column-reverse;
+        justify-content: center;
+        gap: 16px;
+        margin: 0;
+        padding: 24px;
+    }
+
+    .teaser-text {
+        flex: none;
+        max-width: 24ch;
+        font-size: 20px;
+        text-align: center;
+    }
+
+    .platform {
+        @include platform(288px, $line);
+    }
+}

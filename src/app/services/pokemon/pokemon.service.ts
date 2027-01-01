@@ -1,61 +1,64 @@
-import { HttpClient } from '@angular/common/http';
-import { OnDestroy, Service, inject } from '@angular/core';
-import { BehaviorSubject, Observable, Subscription, distinctUntilChanged, filter, map, switchMap } from 'rxjs';
+import { HttpClient, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { DestroyRef, Service, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { BehaviorSubject, EMPTY, Observable, Subject, catchError, map, of, startWith, switchMap } from 'rxjs';
+import { PokemonState } from 'src/app/interfaces/pokemon-state.type';
 import { PokemonGeneralInformation } from 'src/app/interfaces/pokemonGeneralInformation.interface';
 import { environment } from 'src/environments/environment';
 import { RoutingService } from '../routing/routing.service';
-import { shouldSubscriptionBeRereated } from 'src/app/helpers/subscription-creation-validator.helper';
 
 @Service()
-export class PokemonService implements OnDestroy {
+export class PokemonService {
     private readonly http = inject(HttpClient);
     private readonly routingService = inject(RoutingService);
 
-    private _pokemonNameSubject$: BehaviorSubject<string>;
-    private _pokemonGeneralInformationSubject$: BehaviorSubject<PokemonGeneralInformation | undefined>;
-    private _pokemonGeneralInformationSubscription$!: Subscription;
+    private readonly requestedName$ = new Subject<string | null>();
+    private readonly _pokemonState$ = new BehaviorSubject<PokemonState | null>(null);
+
+    /** The selected Pokemon, or null when no page of a Pokemon is open. */
+    public readonly pokemonState$: Observable<PokemonState | null> = this._pokemonState$;
 
     constructor() {
-        this._pokemonNameSubject$ = new BehaviorSubject('');
-        this._pokemonGeneralInformationSubject$ = new BehaviorSubject<PokemonGeneralInformation | undefined>(undefined);
-        this.createPokemonGeneralSubscription();
-    }
-
-    ngOnDestroy(): void {
-        this._pokemonGeneralInformationSubscription$.unsubscribe();
-    }
-
-    public get pokemonNameSubject$(): BehaviorSubject<string> {
-        return this._pokemonNameSubject$;
-    }
-
-    public get pokemonGeneralInformationSubject$(): BehaviorSubject<PokemonGeneralInformation | undefined> {
-        return this._pokemonGeneralInformationSubject$;
-    }
-
-    public createPokemonGeneralSubscription(): void {
-        if (!shouldSubscriptionBeRereated(this._pokemonGeneralInformationSubscription$)) {
-            return;
-        }
-
-        this._pokemonGeneralInformationSubscription$ = this._pokemonNameSubject$
+        this.requestedName$
             .pipe(
-                map((name) => name.trim()),
-                distinctUntilChanged(),
-                filter((name) => name.length !== 0),
-                switchMap((name) => {
-                    this._pokemonGeneralInformationSubject$.next(undefined);
-                    this.routingService.navigateToPokemonPage(name);
-                    return this.getPokemonGeneralInformation(name);
-                })
+                switchMap((name) => (name === null ? of(null) : this.loadState(name))),
+                takeUntilDestroyed(inject(DestroyRef))
             )
-            .subscribe({
-                next: (pokemon) => this._pokemonGeneralInformationSubject$.next(pokemon),
-                error: () => this.routingService.navigateToNotFound()
-            });
+            .subscribe((state) => this._pokemonState$.next(state));
     }
 
-    private getPokemonGeneralInformation(name: string): Observable<PokemonGeneralInformation> {
-        return this.http.get<PokemonGeneralInformation>(`${environment.pokemonApiUrl}/pokemon/general/${name}`);
+    /** Loads the Pokemon, also when it is the one that has just failed. */
+    public load(name: string): void {
+        this.requestedName$.next(name);
+    }
+
+    /** Forgets the selected Pokemon and cancels its request. */
+    public clear(): void {
+        this.requestedName$.next(null);
+    }
+
+    public hasFailed(name: string): boolean {
+        const state = this._pokemonState$.value;
+        return state?.status === 'failed' && state.name === name;
+    }
+
+    public getPokemonGeneralInformation(name: string): Observable<PokemonGeneralInformation> {
+        return this.http.get<PokemonGeneralInformation>(
+            `${environment.pokemonApiUrl}/pokemon/general/${encodeURIComponent(name)}`
+        );
+    }
+
+    private loadState(name: string): Observable<PokemonState> {
+        return this.getPokemonGeneralInformation(name).pipe(
+            map((pokemon): PokemonState => ({ status: 'loaded', name, pokemon })),
+            catchError((error: HttpErrorResponse): Observable<PokemonState> => {
+                if (error.status === HttpStatusCode.NotFound) {
+                    this.routingService.navigateToNotFound(name);
+                    return EMPTY;
+                }
+                return of({ status: 'failed', name });
+            }),
+            startWith<PokemonState>({ status: 'loading', name })
+        );
     }
 }

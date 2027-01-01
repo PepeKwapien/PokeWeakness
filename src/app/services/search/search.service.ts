@@ -1,83 +1,76 @@
 import { HttpClient } from '@angular/common/http';
-import { OnDestroy, Service, inject } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { map, debounceTime, distinctUntilChanged, filter, Subscription, switchMap, Observable, BehaviorSubject } from 'rxjs';
-import { PokemonSearchOption } from '../../interfaces/pokemonSearchOption.interface';
+import { DestroyRef, Service, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl } from '@angular/forms';
+import {
+    BehaviorSubject,
+    Observable,
+    Subject,
+    catchError,
+    debounceTime,
+    distinctUntilChanged,
+    map,
+    of,
+    startWith,
+    switchMap
+} from 'rxjs';
+import { SearchState } from 'src/app/interfaces/search-state.interface';
 import { environment } from 'src/environments/environment';
-import { shouldSubscriptionBeRereated } from 'src/app/helpers/subscription-creation-validator.helper';
+import { PokemonSearchOption } from '../../interfaces/pokemonSearchOption.interface';
+
+const SEARCH_DELAY_MS = 300;
+const NO_SEARCH: SearchState = { options: null, searching: false, failed: false };
 
 @Service()
-export class SearchService implements OnDestroy {
+export class SearchService {
     private readonly http = inject(HttpClient);
 
-    private _searchFormGroup: FormGroup = inject(FormBuilder).group({ pokemon: '' });
-    private _searchsubscription$!: Subscription;
-    private _searchedPokemonsSubject$: BehaviorSubject<PokemonSearchOption[] | null> = new BehaviorSubject<
-        PokemonSearchOption[] | null
-    >(null);
-    private _searchRequestProcessing$: BehaviorSubject<boolean> = new BehaviorSubject(false);
+    private readonly reset$ = new Subject<void>();
+    private readonly _searchState$ = new BehaviorSubject<SearchState>(NO_SEARCH);
+
+    public readonly pokemonFormControl = new FormControl('', { nonNullable: true });
+    public readonly searchState$: Observable<SearchState> = this._searchState$;
 
     constructor() {
-        this.createSearchPhraseSubscription();
+        this.reset$
+            .pipe(
+                startWith(undefined),
+                // Starting over cancels the delay and the request of what was typed before
+                switchMap(() => this.searchTypedPhrases()),
+                takeUntilDestroyed(inject(DestroyRef))
+            )
+            .subscribe((state) => this._searchState$.next(state));
     }
 
-    public get pokemonFormControl(): FormControl {
-        return this._searchFormGroup.get('pokemon')! as FormControl;
-    }
-
-    public get pokemonFormControlValue(): string {
-        return this._searchFormGroup.get('pokemon')!.value;
-    }
-
-    public get searchedPokemonSubject(): Observable<PokemonSearchOption[] | null> {
-        return this._searchedPokemonsSubject$;
-    }
-
-    public get searchRequestProcessing(): Observable<boolean> {
-        return this._searchRequestProcessing$;
+    /** Puts a text in the field without searching for it, and forgets the suggestions. */
+    public setPhrase(phrase: string): void {
+        this.pokemonFormControl.setValue(phrase, { emitEvent: false });
+        this.reset$.next();
     }
 
     public getSearchSuggestions(pokemonName: string): Observable<PokemonSearchOption[]> {
-        return this.http.get<PokemonSearchOption[]>(`${environment.pokemonApiUrl}/pokemon/search/${pokemonName}`);
+        return this.http.get<PokemonSearchOption[]>(
+            `${environment.pokemonApiUrl}/pokemon/search/${encodeURIComponent(pokemonName)}`
+        );
     }
 
-    public resetSuggestions() {
-        this._searchedPokemonsSubject$.next(null);
-    }
-
-    ngOnDestroy(): void {
-        this._searchsubscription$.unsubscribe();
-    }
-
-    public createSearchPhraseSubscription() {
-        if (!shouldSubscriptionBeRereated(this._searchsubscription$)) {
-            return;
-        }
-
-        this._searchsubscription$ = this.pokemonFormControl!.valueChanges.pipe(
+    private searchTypedPhrases(): Observable<SearchState> {
+        return this.pokemonFormControl.valueChanges.pipe(
             map((phrase) => phrase.trim()),
-            debounceTime(300),
-            distinctUntilChanged(),
-            filter((phrase) => phrase.length !== 0),
-            switchMap((phrase) => {
-                this._searchRequestProcessing$.next(true);
-                return this.getSearchSuggestions(phrase);
-            })
-        ).subscribe({
-            next: (value) => {
-                this._searchRequestProcessing$.next(false);
-                this._searchedPokemonsSubject$.next(value);
-            },
-            error: () => {
-                this._searchRequestProcessing$.next(false);
-                this._searchedPokemonsSubject$.next([
-                    { number: 0, image: 'assets/images/missingno.webp', name: 'There was an error' }
-                ]);
-            }
-        });
+            debounceTime(SEARCH_DELAY_MS),
+            // After an error the same phrase is worth another try
+            distinctUntilChanged((previous, current) => previous === current && !this._searchState$.value.failed),
+            switchMap((phrase) => (phrase === '' ? of(NO_SEARCH) : this.search(phrase))),
+            startWith(NO_SEARCH)
+        );
+    }
 
-        // This automatically trigerrs the pipe in case of an recreating when experiencing an error
-        // Without it the subscription would fire only after typing second character after an error
-        this.pokemonFormControl.patchValue(this.pokemonFormControlValue);
+    private search(phrase: string): Observable<SearchState> {
+        return this.getSearchSuggestions(phrase).pipe(
+            map((options): SearchState => ({ options, searching: false, failed: false })),
+            catchError(() => of<SearchState>({ options: null, searching: false, failed: true })),
+            // The suggestions before stay until the new ones are here
+            startWith<SearchState>({ options: this._searchState$.value.options, searching: true, failed: false })
+        );
     }
 }

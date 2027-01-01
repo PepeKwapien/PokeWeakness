@@ -1,0 +1,8 @@
+<main class="message-screen">
+    <app-pokeball class="message-pokeball faded"></app-pokeball>
+    <div role="alert">
+        <h1>Couldn’t load {{ pokemonName() }}</h1>
+        <p>The Pokemon data isn’t answering right now.</p>
+    </div>
+    <button type="button" class="retry" (click)="retry.emit()">Try again</button>
+</main>

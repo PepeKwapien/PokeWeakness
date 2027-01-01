@@ -1,13 +1,15 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, OnDestroy, inject } from '@angular/core';
+import { Component, OnDestroy, inject, viewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { AbilityTableComponent } from 'src/app/components/ability-table/ability-table.component';
-import { ExpansionPanelComponent } from 'src/app/components/expansion-panel/expansion-panel.component';
-import { SpinnerComponent } from 'src/app/components/spinner/spinner.component';
-import { StatsTableComponent } from 'src/app/components/stats-table/stats-table.component';
-import { TypeBoxComponent } from 'src/app/components/type-box/type-box.component';
-import { TypeEffectivenessTableComponent } from 'src/app/components/type-effectiveness-table/type-effectiveness-table.component';
+import { AbilitySectionComponent } from 'src/app/components/ability-section/ability-section.component';
+import { AttackSectionComponent } from 'src/app/components/attack-section/attack-section.component';
+import { AvoidSectionComponent } from 'src/app/components/avoid-section/avoid-section.component';
+import { ErrorScreenComponent } from 'src/app/components/error-screen/error-screen.component';
+import { LoadingScreenComponent } from 'src/app/components/loading-screen/loading-screen.component';
+import { NeutralSectionComponent } from 'src/app/components/neutral-section/neutral-section.component';
+import { PokemonHeaderComponent } from 'src/app/components/pokemon-header/pokemon-header.component';
+import { StatsSectionComponent } from 'src/app/components/stats-section/stats-section.component';
 import { PokemonService } from 'src/app/services/pokemon/pokemon.service';
 import { SearchService } from 'src/app/services/search/search.service';
 
@@ -15,12 +17,14 @@ import { SearchService } from 'src/app/services/search/search.service';
     selector: 'app-pokemon-page',
     imports: [
         AsyncPipe,
-        AbilityTableComponent,
-        ExpansionPanelComponent,
-        SpinnerComponent,
-        StatsTableComponent,
-        TypeBoxComponent,
-        TypeEffectivenessTableComponent
+        AbilitySectionComponent,
+        AttackSectionComponent,
+        AvoidSectionComponent,
+        ErrorScreenComponent,
+        LoadingScreenComponent,
+        NeutralSectionComponent,
+        PokemonHeaderComponent,
+        StatsSectionComponent
     ],
     templateUrl: './pokemon-page.component.html',
     styleUrl: './pokemon-page.component.scss'
@@ -29,24 +33,23 @@ export class PokemonPageComponent implements OnDestroy {
     public readonly pokemonService = inject(PokemonService);
     private readonly searchService = inject(SearchService);
 
-    public effectivenessTitle = 'Effectiveness';
-    public effectivenessDescription = 'Effects types have against it';
-    public abilityTitle = 'Abilities';
-    public abilityDescription = 'They can have side effects on your attacks!';
-    public statTitle = 'Stats';
-    public statDescription = 'Base stats of the Pokemon';
-
-    private sub: Subscription;
+    private readonly abilitySection = viewChild(AbilitySectionComponent);
+    private readonly routeSubscription: Subscription;
 
     constructor() {
-        this.sub = inject(ActivatedRoute).params.subscribe((params) => {
+        this.routeSubscription = inject(ActivatedRoute).params.subscribe((params) => {
             const pokemonName: string = params['pokemon'];
-            this.pokemonService.pokemonNameSubject$.next(pokemonName);
-            this.searchService.pokemonFormControl.patchValue(pokemonName);
+            this.searchService.setPhrase(pokemonName);
+            this.pokemonService.load(pokemonName);
         });
     }
 
     ngOnDestroy(): void {
-        this.sub.unsubscribe();
+        this.routeSubscription.unsubscribe();
+        this.pokemonService.clear();
+    }
+
+    public showAbility(name: string): void {
+        this.abilitySection()?.focusAbility(name);
     }
 }
