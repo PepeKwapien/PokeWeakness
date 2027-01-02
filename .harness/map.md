@@ -24,6 +24,8 @@ Files are grouped by kind, not by feature.
 
 `app.config.ts` holds the app-wide providers, `app.routes.ts` the routes.
 
+`docs/screenshots/` (repository root) holds the README's screenshots. Retake them when the look of a screen changes.
+
 Global styles: `src/styles.scss`, with variables, mixins, shared classes and the list of suggestions in `src/styles/`.
 
 ## Routes
