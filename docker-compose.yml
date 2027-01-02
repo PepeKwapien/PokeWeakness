@@ -1,6 +1,6 @@
 services:
   pokeweakness:
-    image: paulstump/pokemon:pokeweakness.1.0
+    image: paulstump/pokemon:pokeweakness.2.0
     container_name: pokeweakness
     restart: unless-stopped
     ports:
