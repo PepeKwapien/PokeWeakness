@@ -1,4 +1,5 @@
 import { PokemonDefensiveCharacteristics } from 'src/app/interfaces/pokemonDefensiveCharacteristics.interface';
+import { EvolutionMember } from 'src/app/interfaces/evolution-member.interface';
 import { PokemonForm } from 'src/app/interfaces/pokemon-form.interface';
 import { PokemonType } from 'src/app/interfaces/pokemonType.interface';
 
@@ -63,6 +64,44 @@ const rotomForms: PokemonForm[] = [
     { name: 'Rotom Wash', image: 'https://sprites.example/10009.png' }
 ];
 
+const member = (name: string, id: number, evolvesInto: EvolutionMember[] = []): EvolutionMember => ({
+    name,
+    image: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`,
+    evolvesInto
+});
+
+// The same answer as in the tests of PokemonBasics
+export const silcoonFamily: EvolutionMember = member('Wurmple', 265, [
+    member('Silcoon', 266, [member('Beautifly', 267)]),
+    member('Cascoon', 268, [member('Dustox', 269)])
+]);
+export const gyaradosFamily: EvolutionMember = member('Magikarp', 129, [member('Gyarados', 130)]);
+export const charizardFamily: EvolutionMember = member('Charmander', 4, [member('Charmeleon', 5, [member('Charizard', 6)])]);
+export const raichuFamily: EvolutionMember = member('Pichu', 172, [
+    member('Pikachu', 25, [member('Raichu', 26), member('Raichu Alola', 10100)])
+]);
+export const applinFamily: EvolutionMember = member('Applin', 840, [
+    member('Flapple', 841),
+    member('Appletun', 842),
+    member('Dipplin', 1011, [member('Hydrapple', 1019)])
+]);
+export const wormadamFamily: EvolutionMember = member('Burmy', 412, [
+    member('Wormadam Plant', 413),
+    member('Wormadam Sandy', 10004),
+    member('Wormadam Trash', 10005),
+    member('Mothim', 414)
+]);
+export const eeveeFamily: EvolutionMember = member('Eevee', 133, [
+    member('Vaporeon', 134),
+    member('Jolteon', 135),
+    member('Flareon', 136),
+    member('Espeon', 196),
+    member('Umbreon', 197),
+    member('Leafeon', 470),
+    member('Glaceon', 471),
+    member('Sylveon', 700)
+]);
+
 export const rotomWash = {
     name: 'Rotom Wash',
     image: 'https://sprites.example/10009.png',
@@ -89,7 +128,8 @@ export const rotomWash = {
     }),
     primaryType: withRelations(typeExamples['Electric']),
     secondaryType: withRelations(typeExamples['Water']),
-    forms: rotomForms
+    forms: rotomForms,
+    evolutionFamily: null
 };
 
 export const spiritomb = {
@@ -109,7 +149,8 @@ export const spiritomb = {
     defensiveRelations: createRelations({ no: ['Normal', 'Fighting', 'Psychic'], half: ['Poison'], double: ['Fairy'] }),
     primaryType: withRelations(typeExamples['Ghost']),
     secondaryType: withRelations(typeExamples['Dark']),
-    forms: [] as PokemonForm[]
+    forms: [] as PokemonForm[],
+    evolutionFamily: null
 };
 
 export const gyarados = {
@@ -136,7 +177,8 @@ export const gyarados = {
     forms: [
         { name: 'Gyarados', image: 'https://sprites.example/130.png' },
         { name: 'Gyarados Mega', image: 'https://sprites.example/10041.png' }
-    ]
+    ],
+    evolutionFamily: gyaradosFamily
 };
 
 export const pikachu = {
@@ -157,7 +199,8 @@ export const pikachu = {
         { name: 'Pikachu', image: 'https://sprites.example/25.png' },
         { name: 'Pikachu Gmax', image: 'https://sprites.example/10199.png' },
         { name: 'Pikachu Starter', image: 'https://sprites.example/10158.png' }
-    ]
+    ],
+    evolutionFamily: raichuFamily
 };
 
 // The same answer as in the tests of PokemonBasics
@@ -193,7 +236,8 @@ export const charizard = {
     }),
     primaryType: withRelations(typeExamples['Fire']),
     secondaryType: withRelations(typeExamples['Flying']),
-    forms: charizardForms
+    forms: charizardForms,
+    evolutionFamily: charizardFamily
 };
 
 export const charizardMegaX = {
@@ -214,7 +258,26 @@ export const charizardMegaX = {
     }),
     primaryType: withRelations(typeExamples['Fire']),
     secondaryType: withRelations(typeExamples['Dragon']),
-    forms: charizardForms
+    forms: charizardForms,
+    evolutionFamily: charizardFamily
+};
+
+export const magikarp = {
+    name: 'Magikarp',
+    image: gyaradosFamily.image,
+    number: 129,
+    hp: 20,
+    attack: 10,
+    specialAttack: 15,
+    defense: 55,
+    specialDefense: 20,
+    speed: 80,
+    abilities: [{ name: 'Swift Swim', effect: "This Pokémon's Speed is doubled during rain." }],
+    defensiveRelations: createRelations({ half: ['Fire', 'Water', 'Ice', 'Steel'], double: ['Electric', 'Grass'] }),
+    primaryType: withRelations(typeExamples['Water']),
+    secondaryType: null,
+    forms: [] as PokemonForm[],
+    evolutionFamily: gyaradosFamily
 };
 
 /** Made up: everything that can be missing is missing. */
@@ -232,5 +295,6 @@ export const pokemonWithoutData = {
     defensiveRelations: createRelations({}),
     primaryType: withRelations(typeExamples['Normal']),
     secondaryType: null,
-    forms: [] as PokemonForm[]
+    forms: [] as PokemonForm[],
+    evolutionFamily: null
 };

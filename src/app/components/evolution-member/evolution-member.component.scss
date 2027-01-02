@@ -1,0 +1,77 @@
+@use '../../../styles/variables' as *;
+
+$border: 3px;
+
+// The columns are those of the whole family: this Pokemon, then an arrow and a Pokemon for each stage after it
+:host,
+.branches,
+.branch {
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: start;
+}
+
+.branches {
+    grid-column: 2 / -1;
+    row-gap: var(--row-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.branch {
+    grid-column: 1 / -1;
+
+    & > app-evolution-member {
+        grid-column: 2 / -1;
+    }
+}
+
+.member {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-self: center;
+    width: min-content; // A long name goes on in the next line, but never breaks a word
+    border: $border solid transparent;
+    border-radius: 8px;
+    color: $text;
+    font-size: clamp(13px, var(--sprite) / 6, 16px);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+
+    &:hover {
+        background: $highlight;
+    }
+
+    // The border is there so that color isn't the only sign
+    &[aria-current] {
+        border-color: $text;
+        background: $yellow;
+    }
+}
+
+.image {
+    width: var(--sprite);
+    height: var(--sprite);
+}
+
+.name {
+    padding: 0 3px 4px;
+}
+
+// As wide as there is room, up to the whole arrow: `slice` in the template cuts off its start, not its tip
+.arrow {
+    justify-self: center;
+    width: 100%;
+    max-width: 56px;
+    height: 20px;
+    margin-top: calc(#{$border} + var(--sprite) / 2 - 10px); // In the middle of the sprites
+    fill: none;
+    stroke: $text;
+    stroke-width: 3px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}

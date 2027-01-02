@@ -15,13 +15,17 @@
     gap: inherit;
 }
 
-// On a phone everything is one column, with the stats at the end
+// On a phone everything is one column, with the stats and the evolution at the end
 .side {
     display: contents;
 }
 
-.last {
+.stats {
     order: 1;
+}
+
+.evolution {
+    order: 2;
 }
 
 @media (min-width: $wide) {
@@ -40,6 +44,10 @@
         grid-column: 2;
         grid-row: 1 / span 2;
         gap: 32px;
+    }
+
+    .evolution {
+        order: 0;
     }
 
     .rest {

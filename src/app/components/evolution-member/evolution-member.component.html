@@ -1,0 +1,17 @@
+<a class="member" [routerLink]="['/', member().name]" [attr.aria-current]="member().name === currentName() ? 'page' : null">
+    <app-pokemon-image class="image" [image]="member().image"></app-pokemon-image>
+    <span class="name">{{ member().name }}</span>
+</a>
+@if (member().evolvesInto.length > 0) {
+    <ul class="branches">
+        @for (next of member().evolvesInto; track next.name) {
+            <li class="branch">
+                <span class="visually-hidden">{{ member().name }} evolves into</span>
+                <svg class="arrow" aria-hidden="true" viewBox="0 0 56 20" preserveAspectRatio="xMaxYMid slice">
+                    <path d="M2 10h52M46 2l8 8-8 8" />
+                </svg>
+                <app-evolution-member [member]="next" [currentName]="currentName()"></app-evolution-member>
+            </li>
+        }
+    </ul>
+}

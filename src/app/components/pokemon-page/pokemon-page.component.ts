@@ -7,6 +7,7 @@ import { AlternateFormsSectionComponent } from 'src/app/components/alternate-for
 import { AttackSectionComponent } from 'src/app/components/attack-section/attack-section.component';
 import { AvoidSectionComponent } from 'src/app/components/avoid-section/avoid-section.component';
 import { ErrorScreenComponent } from 'src/app/components/error-screen/error-screen.component';
+import { EvolutionSectionComponent } from 'src/app/components/evolution-section/evolution-section.component';
 import { LoadingScreenComponent } from 'src/app/components/loading-screen/loading-screen.component';
 import { NeutralSectionComponent } from 'src/app/components/neutral-section/neutral-section.component';
 import { PokemonHeaderComponent } from 'src/app/components/pokemon-header/pokemon-header.component';
@@ -23,6 +24,7 @@ import { SearchService } from 'src/app/services/search/search.service';
         AttackSectionComponent,
         AvoidSectionComponent,
         ErrorScreenComponent,
+        EvolutionSectionComponent,
         LoadingScreenComponent,
         NeutralSectionComponent,
         PokemonHeaderComponent,

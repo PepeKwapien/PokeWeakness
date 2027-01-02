@@ -1,0 +1,33 @@
+$smallest-arrow: 12px; // The tip alone. Only the longest names in the narrowest right column need it
+$gap: 4px; // On each side of an arrow, so 8 px between two Pokemon without the arrow
+$border: 3px;
+$room-for-arrow: 36px;
+
+.card {
+    container-type: inline-size;
+}
+
+// One column for each stage and for the arrows between them. The members inside use these columns too (subgrid), so that
+// the same stage of every branch is below each other
+.tree {
+    --largest-sprite: 96px;
+    --row-gap: 8px;
+    --arrows: calc(var(--stages) - 1);
+    // As large as the stages fit next to each other, in steps of 16 px
+    --sprite: clamp(
+        48px,
+        round(down, (100cqi - var(--arrows) * #{$room-for-arrow}) / var(--stages) - #{2 * $border}, 16px),
+        var(--largest-sprite)
+    );
+    display: grid;
+    grid-template-columns: repeat(var(--arrows), auto minmax($smallest-arrow, 1fr)) auto;
+    column-gap: $gap;
+    max-width: 480px; // Further apart an arrow no longer connects two Pokemon
+    margin: 0 auto;
+}
+
+.small {
+    --largest-sprite: 48px;
+    --row-gap: 2px;
+    max-width: 300px;
+}

@@ -1,0 +1,13 @@
+<section class="section">
+    <div class="section-heading">
+        <h2 id="evolution-heading">Evolution</h2>
+    </div>
+    <nav class="card" aria-labelledby="evolution-heading">
+        <app-evolution-member
+            class="tree"
+            [class.small]="hasManyRows()"
+            [style.--stages]="stages()"
+            [member]="family()"
+            [currentName]="currentName()"></app-evolution-member>
+    </nav>
+</section>

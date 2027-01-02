@@ -4,7 +4,15 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { SearchService } from 'src/app/services/search/search.service';
-import { gyarados, pokemonWithoutData, rotomWash, spiritomb } from 'src/app/testing/pokemon-examples';
+import {
+    charizard,
+    charizardMegaX,
+    gyarados,
+    magikarp,
+    pokemonWithoutData,
+    rotomWash,
+    spiritomb
+} from 'src/app/testing/pokemon-examples';
 
 import { PokemonPageComponent } from './pokemon-page.component';
 
@@ -112,6 +120,38 @@ describe('PokemonPageComponent', () => {
         expect(query('app-alternate-forms-section')).toBeNull();
         expect(element().textContent).not.toContain('Forms');
         expect(query('.side')?.firstElementChild).toBe(query('app-ability-section'));
+    });
+
+    it('shows the evolution after the forms and before the abilities, with the open Pokemon marked', async () => {
+        await answer('Rotom%20Wash', charizard);
+        expect([...element().querySelectorAll('h2')].map((heading) => heading.textContent)).toEqual([
+            'Attack with',
+            'Forms',
+            'Evolution',
+            'Check its ability first',
+            'Base stats',
+            'Avoid'
+        ]);
+        expect(query('app-evolution-section [aria-current]')?.textContent?.trim()).toBe('Charizard');
+    });
+
+    it('marks no member of the evolution on the page of a mega', async () => {
+        await answer('Rotom%20Wash', charizardMegaX);
+        expect(query('app-evolution-section')?.querySelectorAll('a').length).toBe(3);
+        expect(query('app-evolution-section [aria-current]')).toBeNull();
+        expect(query('app-alternate-forms-section [aria-current]')?.textContent?.trim()).toBe('Charizard Mega X');
+    });
+
+    it('starts the right column with the evolution when there are no forms', async () => {
+        await answer('Rotom%20Wash', magikarp);
+        expect(query('.side')?.firstElementChild).toBe(query('app-evolution-section'));
+    });
+
+    it('has no section and no heading for the evolution when there is none', async () => {
+        await answer('Rotom%20Wash', rotomWash);
+        expect(query('app-evolution-section')).toBeNull();
+        expect(element().textContent).not.toContain('Evolution');
+        expect(query('app-alternate-forms-section')?.nextElementSibling).toBe(query('app-ability-section'));
     });
 
     it('shows missing data as missing', async () => {

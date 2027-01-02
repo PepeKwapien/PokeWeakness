@@ -19,10 +19,16 @@
                             [forms]="state.pokemon.forms"
                             [currentName]="state.pokemon.name"></app-alternate-forms-section>
                     }
+                    @if (state.pokemon.evolutionFamily; as family) {
+                        <app-evolution-section
+                            class="evolution"
+                            [family]="family"
+                            [currentName]="state.pokemon.name"></app-evolution-section>
+                    }
                     <app-ability-section
                         [abilities]="state.pokemon.abilities"
                         [relations]="state.pokemon.defensiveRelations"></app-ability-section>
-                    <app-stats-section class="last" [pokemon]="state.pokemon"></app-stats-section>
+                    <app-stats-section class="stats" [pokemon]="state.pokemon"></app-stats-section>
                 </div>
                 <div class="rest">
                     <app-avoid-section [relations]="state.pokemon.defensiveRelations"></app-avoid-section>

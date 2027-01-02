@@ -4,7 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { SearchService } from 'src/app/services/search/search.service';
-import { charizard, charizardMegaX, gyarados, pikachu, rotomWash } from 'src/app/testing/pokemon-examples';
+import { charizard, charizardMegaX, gyarados, magikarp, pikachu, rotomWash } from 'src/app/testing/pokemon-examples';
 import { AppComponent } from './app.component';
 import { routes } from './app.routes';
 
@@ -131,6 +131,79 @@ describe('routes', () => {
         await open('/');
         expect(late.cancelled).toBe(true);
         expect(router.url).toBe('/');
+    });
+
+    describe('going through an evolution family', () => {
+        const query = (selector: string) => fixture.nativeElement.querySelector(selector) as HTMLElement | null;
+        const members = (selector = 'a') =>
+            [...fixture.nativeElement.querySelectorAll(`app-evolution-section ${selector}`)].map((link: Element) =>
+                link.textContent?.trim()
+            );
+        const choose = (name: string) =>
+            [...fixture.nativeElement.querySelectorAll('app-evolution-section a')]
+                .find((link: Element) => link.textContent?.trim() === name)
+                .click();
+
+        beforeEach(async () => {
+            await open('/Gyarados');
+            await answer('Gyarados', gyarados);
+        });
+
+        it('opens the chosen member at its own address with the same family, and goes back', async () => {
+            expect(members()).toEqual(['Magikarp', 'Gyarados']);
+            expect(members('[aria-current]')).toEqual(['Gyarados']);
+
+            choose('Magikarp');
+            await isAt('/Magikarp');
+            expect(title()).toBe('Looking up Magikarp…');
+            await answer('Magikarp', magikarp);
+            expect(title()).toBe('Magikarp');
+            expect(members()).toEqual(['Magikarp', 'Gyarados']);
+            expect(members('[aria-current]')).toEqual(['Magikarp']);
+            expect(inputValue()).toBe('Magikarp');
+
+            back();
+            await isAt('/Gyarados');
+            await answer('Gyarados', gyarados);
+            expect(title()).toBe('Gyarados');
+            expect(members('[aria-current]')).toEqual(['Gyarados']);
+        });
+
+        it('opens the Pokemon a mega changes from, which is then the current one', async () => {
+            await open('/Charizard%20Mega%20X');
+            await answer('Charizard%20Mega%20X', charizardMegaX);
+            expect(members('[aria-current]')).toEqual([]);
+
+            choose('Charizard');
+            await isAt('/Charizard');
+            await answer('Charizard', charizard);
+            expect(members('[aria-current]')).toEqual(['Charizard']);
+        });
+
+        it('shows the error screen at the address of a member that could not be loaded, and can try again', async () => {
+            choose('Magikarp');
+            await isAt('/Magikarp');
+            await fail('Magikarp', 500);
+            expect(router.url).toBe('/Magikarp');
+            expect(title()).toBe('Couldn’t load Magikarp');
+
+            query('app-error-screen button')?.click();
+            await answer('Magikarp', magikarp);
+            expect(members('[aria-current]')).toEqual(['Magikarp']);
+        });
+
+        it('opens the not found page for a member that does not exist, and goes back', async () => {
+            choose('Magikarp');
+            await isAt('/Magikarp');
+            await fail('Magikarp', 404);
+            await isAt('/missingno');
+            expect(title()).toBe('No Pokemon called Magikarp');
+
+            back();
+            await isAt('/Gyarados');
+            await answer('Gyarados', gyarados);
+            expect(members('[aria-current]')).toEqual(['Gyarados']);
+        });
     });
 
     describe('switching between forms', () => {
